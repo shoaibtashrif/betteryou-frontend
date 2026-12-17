@@ -17,48 +17,87 @@ export const metadata: Metadata = {
     'BetterYou is an AI coach that remembers your goals, plans your day, and calls you when it counts. Discipline stops being a mood and becomes a habit.',
 };
 
-const TIMELINE_CARDS = [
+type TimelineIconType = 'sun' | 'laptop' | 'phone' | 'gym' | 'moon';
+
+const TIMELINE_CARDS: Array<{
+  time: string;
+  title: string;
+  quote: string;
+  icon: TimelineIconType;
+  image: string | null;
+}> = [
   {
     time: '7:00 AM',
     title: 'Morning check-in',
     quote: '"What makes today a win?"',
-    accent: '#4A9BE0',
-    icon: '☀',
+    icon: 'sun',
     image: '/images/betteryou/day-morning.png',
   },
   {
     time: '9:00 AM',
     title: 'Deep work',
-    quote: 'Phone in the other room. Focused 90m.',
-    accent: '#2A9DBF',
-    icon: '⚡',
+    quote: 'Phone in the other room. Proposal first.',
+    icon: 'laptop',
     image: '/images/betteryou/day-deepwork.png',
   },
   {
-    time: '12:00 PM',
+    time: '11:00 AM',
     title: 'The call',
-    quote: '"Two hours in. Still on track?"',
-    accent: '#F05A3C',
-    icon: '📞',
+    quote: '"Two hours in. Where are you at?"',
+    icon: 'phone',
     image: '/images/betteryou/day-call.png',
   },
   {
-    time: '5:30 PM',
+    time: '5:45 PM',
     title: 'Gym goal',
-    quote: '"Lacing up my shoes at 5:30 PM."',
-    accent: '#22C55E',
-    icon: '🏋',
+    quote: '"Leaving now? I\'ll check at 6:50 PM."',
+    icon: 'gym',
     image: '/images/betteryou/day-gym.png',
   },
   {
     time: '9:00 PM',
     title: 'Evening review',
-    quote: 'Top 3 done. Streak: 21 days.',
-    accent: '#38BDF8',
-    icon: '3/3',
+    quote: '3 of 3 done. Streak: 21 days.',
+    icon: 'moon',
     image: null,
   },
 ];
+
+function TimelineBadgeIcon({ type }: { type: TimelineIconType }) {
+  switch (type) {
+    case 'sun':
+      return (
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2.5v1.6M3.8 4.6l1.1 1.1M12.2 4.6l-1.1 1.1M2.5 11.5h11M4.5 11.5a3.5 3.5 0 017 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'laptop':
+      return (
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="5" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M8 5.2V8l2 1.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'phone':
+      return (
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4.3 3.2h2.1l1 2.6-1.3 1a7.2 7.2 0 003.1 3.1l1-1.3 2.6 1v2.1a1.2 1.2 0 01-1.3 1.2A9.7 9.7 0 013.1 4.5a1.2 1.2 0 011.2-1.3z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'gym':
+      return (
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2.5 8h11M4.5 5.4v5.2M11.5 5.4v5.2M3 6.5v3M13 6.5v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'moon':
+      return (
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M12.3 9.7A5 5 0 016.3 3.7a5.1 5.1 0 106 6z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+      );
+  }
+}
 
 const IN_YOUR_CORNER = [
   {
@@ -84,14 +123,35 @@ const SCHEDULED_CALL_SLOTS = [
   { time: '9:00 PM', label: 'Evening review' },
 ];
 
+const TESTIMONIALS = [
+  {
+    quote: "I've tried every habit app. BetterYou is the first one that actually calls me out — kindly. Six weeks, zero missed workouts.",
+    initials: 'MR',
+    name: 'Maya R.',
+    role: 'NURSE · NIGHT SHIFTS',
+  },
+  {
+    quote: 'The morning check-in changed my whole day. I plan in two minutes and do the important thing first.',
+    initials: 'DK',
+    name: 'Daniel K.',
+    role: 'FREELANCE DESIGNER',
+  },
+  {
+    quote: "On a rough week it didn't just push me — it listened. That's what kept me going with my goals.",
+    initials: 'SA',
+    name: 'Sara A.',
+    role: 'GRADUATE STUDENT',
+  },
+];
+
 export default function Home() {
   return (
     <main className={styles.page}>
-      {/* Top Floating Nav matching landing.png */}
+      {/* Top Floating Nav matching Figma 1440px */}
       <header className={styles.header}>
         <nav className={styles.nav} aria-label="Main navigation">
           <Link href="/" className={styles.brand} data-hero-motion="776:30704">
-            <BetterYouMark size={24} />
+            <BetterYouMark size={28} />
             <span>BetterYou</span>
           </Link>
 
@@ -103,8 +163,9 @@ export default function Home() {
           </div>
 
           <div className={styles.navRight}>
-            <Link href="/login" className={styles.loginText}>Log in</Link>
-            <Link href="/register" className={styles.ceruleanBtnSm} data-hero-motion="776:30728">Start your trial →</Link>
+            <Link href="/register" className={styles.ceruleanBtnSm} data-hero-motion="776:30728">
+              Start your trial →
+            </Link>
           </div>
         </nav>
       </header>
@@ -117,7 +178,9 @@ export default function Home() {
 
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
-            <span className={styles.eyebrow} data-hero-motion="776:30739">COACHING BUILDS THE FUTURE</span>
+            <span className={styles.heroEyebrow} data-hero-motion="776:30739">
+              COACHING BUILDS THE FUTURE
+            </span>
             <h1 data-hero-motion="776:30746">
               Become the<br />best version<br />of yourself.
             </h1>
@@ -127,9 +190,6 @@ export default function Home() {
             <div className={styles.heroActions} data-hero-motion="776:30760">
               <Link href="/register" className={styles.ceruleanBtn}>
                 Sign up now →
-              </Link>
-              <Link href="/login" className={styles.ghostBtn}>
-                Log in
               </Link>
             </div>
           </div>
@@ -141,16 +201,23 @@ export default function Home() {
         <HeroMotionControls />
       </section>
 
-      {/* Manifesto Statement */}
+      {/* Brand Statement / Manifesto */}
       <section className={styles.manifestoSection}>
-        <div className={styles.manifestoDivider}>
-          <span>THE IDEA</span>
-          <span>HOW IT WORKS ↓</span>
+        <div className={styles.manifestoInner}>
+          <div className={styles.manifestoDivider}>
+            <span>THE IDEA</span>
+            <a href="#features" className={styles.manifestoLink}>
+              HOW IT WORKS <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div className={styles.manifestoMarkWrap} aria-hidden="true">
+            <BetterYouMark size={28} />
+          </div>
+          <blockquote className={styles.manifestoQuote}>
+            BetterYou is a coach that remembers — and knows when to push. It learns your goals, holds you to the plan
+            you made, and checks in by voice when it matters. Discipline stops being a mood and becomes a habit.
+          </blockquote>
         </div>
-        <blockquote className={styles.manifestoQuote}>
-          BetterYou is a coach that remembers — and knows when to push. It learns your goals, holds you to the plan
-          you made, and checks in by voice when it matters. Discipline stops being a mood and becomes a habit.
-        </blockquote>
       </section>
 
       {/* Morning to Night Timeline */}
@@ -170,13 +237,38 @@ export default function Home() {
           </p>
         </div>
 
+        <div className={styles.timelineRailWrap} aria-hidden="true">
+          <div className={styles.timelineRailLine} />
+          <div className={styles.timelineRailDots}>
+            {TIMELINE_CARDS.map((card) => (
+              <div key={card.time} className={styles.timelineRailDotCell}>
+                <span className={styles.timelineRailDot} />
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className={styles.timelineGrid}>
-          {TIMELINE_CARDS.map((card, index) => (
+          {TIMELINE_CARDS.map((card) => (
             <article key={card.time} className={styles.timelineCard}>
               <span className={styles.timelineTime}>{card.time}</span>
-              <div className={`${styles.timelineVisual} ${styles[`moment${index}`]}`}>
-                {card.image ? <Image src={card.image} alt={card.title} fill sizes="(max-width: 600px) 80vw, 240px" style={{ objectFit: 'cover' }} /> : <span className={styles.reviewRing}>3/3</span>}
-                <span className={styles.timelineIcon}>{card.icon}</span>
+              <div className={`${styles.timelineVisual} ${!card.image ? styles.timelineVisualReview : ''}`}>
+                {card.image ? (
+                  <Image
+                    src={card.image}
+                    alt={card.title}
+                    fill
+                    sizes="(max-width: 600px) 80vw, 240px"
+                    style={{ objectFit: 'cover', objectPosition: 'center' }}
+                  />
+                ) : (
+                  <div className={styles.reviewRingWrap}>
+                    <span className={styles.reviewRing}>3/3</span>
+                  </div>
+                )}
+                <span className={styles.timelineIcon}>
+                  <TimelineBadgeIcon type={card.icon} />
+                </span>
               </div>
               <strong>{card.title}</strong>
               <p>{card.quote}</p>
@@ -192,40 +284,93 @@ export default function Home() {
           A coach that <span>never forgets.</span>
         </h2>
         <p className={styles.centerSub}>
-          Most apps remind you. BetterYou remembers you — what you promised, what gets in the way, and what works for you.
+          Most apps remind you. BetterYou remembers you — what you promised, what got in the way, and what works for you.
         </p>
 
         <div className={styles.bentoGrid}>
           <div className={styles.bentoCol}>
             <article className={styles.bentoCard}>
-              <span className={styles.bentoIcon}>🧠</span>
-              <h3>Remembers you</h3>
-              <p>Every promise, goal, and obstacle stays linked in memory so you never start over.</p>
+              <div className={styles.bentoCardTop}>
+                <span className={styles.bentoIcon} aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                    <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+                    <path d="M10 6.8v6.4M7.8 9.2h4.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
+                </span>
+                <span className={styles.bentoNum}>01</span>
+              </div>
+              <div className={styles.bentoCardCopy}>
+                <h3>Remembers you</h3>
+                <p>Goals, patterns, wins and the excuses you lean on. Memory you can view and edit anytime.</p>
+              </div>
             </article>
+
             <article className={styles.bentoCard}>
-              <span className={styles.bentoIcon}>📅</span>
-              <h3>Plans with you</h3>
-              <p>Top 3 daily priorities and time blocks built together every morning in two minutes.</p>
+              <div className={styles.bentoCardTop}>
+                <span className={styles.bentoIcon} aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                    <rect x="3.5" y="4.5" width="13" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
+                    <path d="M3.5 8.5h13M7 3v3M13 3v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  </svg>
+                </span>
+                <span className={styles.bentoNum}>03</span>
+              </div>
+              <div className={styles.bentoCardCopy}>
+                <h3>Plans with you</h3>
+                <p>Top 3, today&apos;s focus and time blocks — set together every morning in two minutes.</p>
+              </div>
             </article>
           </div>
 
           <article className={styles.bentoCenter}>
-            <div className={styles.bentoCenterBrand}>BetterYou</div>
-            <BetterYouMark size={60} />
-            <Image src="/images/figma/landing-dot-ridge.svg" width={400} height={150} alt="" className={styles.dottedMountain} />
-            <p>One connected coaching intelligence across chat, voice calls, planner &amp; habits.</p>
+            <div className={styles.bentoCenterTopBrand}>
+              <BetterYouMark size={24} />
+              <span>BetterYou</span>
+            </div>
+            <div className={styles.bentoCenterMountainWrap} aria-hidden="true">
+              <Image
+                src="/images/figma/landing-dot-ridge.svg"
+                width={420}
+                height={180}
+                alt=""
+                className={styles.dottedMountain}
+              />
+            </div>
+            <div className={styles.bentoCenterBottomMark} aria-hidden="true">
+              <BetterYouMark size={38} />
+            </div>
           </article>
 
           <div className={styles.bentoCol}>
-            <article className={styles.bentoCard}>
-              <span className={styles.bentoIcon}>📞</span>
-              <h3>Calls you</h3>
-              <p>Scheduled voice check-ins at 7 AM or whenever you choose. Real-time conversation in seconds.</p>
+            <article className={`${styles.bentoCard} ${styles.bentoCardRight}`}>
+              <div className={styles.bentoCardTop}>
+                <span className={styles.bentoNum}>02</span>
+                <span className={styles.bentoIcon} aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                    <path d="M5.4 4h2.7l1.2 3.3-1.7 1.3a9.1 9.1 0 003.8 3.8l1.3-1.7 3.3 1.2v2.7a1.5 1.5 0 01-1.6 1.5A12.1 12.1 0 013.9 5.6 1.5 1.5 0 015.4 4z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </div>
+              <div className={styles.bentoCardCopy}>
+                <h3>Calls you</h3>
+                <p>Scheduled voice check-ins at 7:00 or whenever you choose. Missed calls are logged — honestly.</p>
+              </div>
             </article>
-            <article className={styles.bentoCard}>
-              <span className={styles.bentoIcon}>📈</span>
-              <h3>Shows your real progress</h3>
-              <p>21-day habit streaks and weekly reviews that turn daily discipline into visible momentum.</p>
+
+            <article className={`${styles.bentoCard} ${styles.bentoCardRight}`}>
+              <div className={styles.bentoCardTop}>
+                <span className={styles.bentoNum}>04</span>
+                <span className={styles.bentoIcon} aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                    <path d="M3.5 14.5l4.2-4.2 3 3 5.8-6.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M12.5 7h4v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </div>
+              <div className={styles.bentoCardCopy}>
+                <h3>Shows your real progress</h3>
+                <p>Streaks, weekly rates and reviews that show what actually happened, not what you hoped.</p>
+              </div>
             </article>
           </div>
         </div>
@@ -239,48 +384,92 @@ export default function Home() {
             alt="When you don't feel like it. Coach does."
             width={1200}
             height={780}
-            sizes="(max-width: 960px) 100vw, 1120px"
+            sizes="(max-width: 960px) 100vw, 1200px"
             className={styles.showcaseImage}
           />
         </div>
       </section>
 
       {/* Every summit starts with one goal */}
-      <section className={styles.summitBanner}>
-        <div className={styles.summitCopy}>
-          <span className={styles.eyebrow}>YOUR FIRST GOAL · FREE</span>
-          <h2>
-            Every summit starts
-            <br />
-            <span>with one goal.</span>
-          </h2>
-          <p>
-            Set it today. BetterYou checks in, calls when it matters, and tracks every step to the top with you.
-          </p>
-          <div className={styles.heroActions}>
-            <Link href="/register" className={styles.ceruleanBtn}>
-              Accept your first goal →
-            </Link>
-            <a href="#features" className={styles.ghostBtn}>
-              See how it works
-            </a>
+      <section className={styles.summitOuter}>
+        <div className={styles.summitBanner}>
+          <div className={styles.summitCopy}>
+            <span className={styles.eyebrow}>YOUR FIRST GOAL · FREE</span>
+            <h2>
+              Every summit starts
+              <br />
+              <span>with one goal.</span>
+            </h2>
+            <p>
+              Set it today. BetterYou checks in, calls when it matters and walks every step to the top with you.
+            </p>
+            <div className={styles.summitActions}>
+              <Link href="/register" className={styles.ceruleanBtn}>
+                Accept your first goal →
+              </Link>
+              <a href="#features" className={styles.summitTextLink}>
+                See how it works
+              </a>
+            </div>
           </div>
-        </div>
-        <div className={styles.summitGraphic} aria-hidden="true">
-          <svg viewBox="0 0 420 220" width="100%" height="100%">
-            <path d="M20 200 L140 130 L215 155 L320 45 L400 200 Z" fill="rgba(74,155,224,0.16)" />
-            <path d="M35 190 Q140 140 210 118 T320 45" fill="none" stroke="#7DD3FC" strokeWidth="2.5" strokeDasharray="5 5" />
-            <circle cx="35" cy="190" r="5" fill="#4A9BE0" />
-            <circle cx="195" cy="122" r="5" fill="#7DD3FC" />
-            <circle cx="320" cy="45" r="6" fill="#FFFFFF" />
-            <text x="45" y="196" fill="#94A3B8" fontSize="11">Day 1</text>
-            <text x="205" y="118" fill="#CBD5E1" fontSize="11">Day 7</text>
-            <text x="332" y="48" fill="#FFFFFF" fontSize="12" fontWeight="600">Day 30 ⚑</text>
-          </svg>
+
+          <div className={styles.summitGraphic} aria-hidden="true">
+            <svg viewBox="0 0 520 320" width="100%" height="100%" preserveAspectRatio="xMaxYMax meet">
+              <defs>
+                <linearGradient id="summitBack" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#2A9DBF" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#0F263B" stopOpacity="0.04" />
+                </linearGradient>
+                <linearGradient id="summitMid" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#132F47" stopOpacity="0.12" />
+                </linearGradient>
+                <linearGradient id="summitFront" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#4A9BE0" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#14324C" stopOpacity="0.18" />
+                </linearGradient>
+              </defs>
+              {/* Layered mountain peaks */}
+              <path d="M10 320 L165 180 L265 230 L385 118 L520 320 Z" fill="url(#summitBack)" />
+              <path d="M90 320 L250 155 L340 205 L440 140 L520 320 Z" fill="url(#summitMid)" />
+              <path d="M160 320 L335 95 L425 220 L520 320 Z" fill="url(#summitFront)" />
+
+              {/* Summit flagpole & pennant */}
+              <line x1="335" y1="95" x2="335" y2="48" stroke="#E2E8F0" strokeWidth="1.8" />
+              <path d="M335 48 L368 58 L335 68 Z" fill="#2A9DBF" />
+
+              {/* Dotted ascent path */}
+              <path
+                d="M115 288 C180 264, 232 232, 275 188 C302 160, 320 132, 335 95"
+                fill="none"
+                stroke="#7DD3FC"
+                strokeWidth="2"
+                strokeDasharray="3 6"
+                strokeLinecap="round"
+              />
+
+              {/* Milestone nodes */}
+              <circle cx="115" cy="288" r="4.5" fill="#4A9BE0" stroke="#0E2236" strokeWidth="2" />
+              <circle cx="242" cy="218" r="5" fill="#7DD3FC" stroke="#0E2236" strokeWidth="2" />
+              <circle cx="312" cy="138" r="5.5" fill="#FFFFFF" stroke="#2A9DBF" strokeWidth="2.5" />
+
+              {/* Day 1 pill */}
+              <rect x="64" y="276" width="42" height="20" rx="10" fill="rgba(13, 27, 42, 0.72)" stroke="rgba(125,211,252,0.22)" />
+              <text x="85" y="290" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="var(--font-mono, monospace)">Day 1</text>
+
+              {/* Day 7 pill */}
+              <rect x="254" y="206" width="44" height="20" rx="10" fill="rgba(13, 27, 42, 0.78)" stroke="rgba(125,211,252,0.26)" />
+              <text x="276" y="220" textAnchor="middle" fill="#CBD5E1" fontSize="10" fontFamily="var(--font-mono, monospace)">Day 7</text>
+
+              {/* Day 30 pill */}
+              <rect x="324" y="126" width="52" height="22" rx="11" fill="rgba(13, 27, 42, 0.85)" stroke="rgba(125,211,252,0.35)" />
+              <text x="350" y="140" textAnchor="middle" fill="#FFFFFF" fontSize="10.5" fontWeight="600" fontFamily="var(--font-mono, monospace)">Day 30</text>
+            </svg>
+          </div>
         </div>
       </section>
 
-      {/* Phone Accountability: Accountability calls. BetterYou calls you. (Figma 1082:35394) */}
+      {/* Phone Accountability: Accountability calls. BetterYou calls you. */}
       <section className={styles.dawnSection}>
         <div className={styles.dawnCopy}>
           <span className={styles.eyebrow}>PHONE ACCOUNTABILITY</span>
@@ -330,41 +519,69 @@ export default function Home() {
         <div className={styles.metricsIntro}>
           <span className={styles.eyebrow}>WHY BETTERYOU</span>
           <h2>Why BetterYou works.</h2>
-          <Link href="/register" className={styles.ghostBtn}>
+          <Link href="/register" className={styles.metricsGhostBtn}>
             Start free →
           </Link>
         </div>
         <div className={styles.metricsGrid}>
           <article className={styles.metricCard}>
-            <small>Missed-call callback</small>
-            <strong>10 min</strong>
-            <div className={styles.miniBars} aria-hidden="true">
-              <i style={{ height: '34%' }} />
-              <i style={{ height: '52%' }} />
-              <i style={{ height: '44%' }} />
-              <i style={{ height: '72%' }} />
-              <i style={{ height: '92%', background: '#4A9BE0' }} />
+            <div className={styles.metricHead}>
+              <small>Missed-call callback</small>
+              <strong className={styles.metricMutedValue}>10 min</strong>
+            </div>
+            <div className={styles.metricChartSlot}>
+              <div className={styles.miniBars} aria-hidden="true">
+                <i style={{ height: '48%' }} />
+                <i style={{ height: '72%' }} />
+                <i style={{ height: '62%' }} />
+                <i style={{ height: '94%' }} />
+                <i className={styles.miniBarPeak} style={{ height: '38%' }} />
+              </div>
             </div>
           </article>
+
           <article className={styles.metricCard}>
-            <small>Talk to your coach</small>
-            <strong>24/7</strong>
-            <p>Message BetterYou any time. Voice check-ins happen on the schedule you set.</p>
-            <Image src="/images/figma/landing-area.svg" width={330} height={170} alt="" className={styles.metricIllustration} />
+            <div className={styles.metricHead}>
+              <small>Talk to your coach</small>
+              <strong>24/7</strong>
+              <p>Message BetterYou any time. Voice check-ins happen on the schedule you set.</p>
+            </div>
+            <div className={styles.metricChartSlot}>
+              <Image
+                src="/images/figma/landing-area.svg"
+                width={330}
+                height={156}
+                alt=""
+                className={`${styles.metricIllustration} ${styles.metricAreaChart}`}
+              />
+            </div>
           </article>
+
           <article className={styles.metricCard}>
-            <small>Start on the Basic plan</small>
-            <strong>$0</strong>
-            <p>Build your coaching profile, set your Top 3, and track habits free.</p>
-            <Image src="/images/figma/landing-line.svg" width={220} height={150} alt="" className={styles.metricIllustration} />
+            <div className={styles.metricHead}>
+              <small>Start on the Basic plan</small>
+              <strong className={styles.metricSubtleValue}>$0</strong>
+            </div>
+            <div className={styles.metricChartSlot}>
+              <Image
+                src="/images/figma/landing-line.svg"
+                width={220}
+                height={150}
+                alt=""
+                className={styles.metricIllustration}
+              />
+            </div>
           </article>
         </div>
       </section>
 
+      {/* Interactive Pricing (Moved directly after metrics, before goals per Figma QA #26) */}
+      <V3PricingSection />
+
       {/* Interactive Goal Picker */}
       <V3GoalPickerSection />
 
-      {/* In Your Corner — 3 Illustrated Cards (Figma 1082:35394) */}
+      {/* In Your Corner — 3 Illustrated Cards */}
       <section className={styles.cornerSection}>
         <div className={styles.cornerCenterHead}>
           <span className={styles.eyebrow}>SUPPORT FROM BETTERYOU</span>
@@ -403,61 +620,46 @@ export default function Home() {
         <span className={styles.eyebrow}>WHAT MEMBERS SAY</span>
         <h2>Real people. Real follow-through.</h2>
         <div className={styles.testimonialsGrid}>
-          <blockquote>
-            <p>&ldquo;I&apos;ve tried every habit app. BetterYou is the first one that actually calls me out — kindly. Six weeks, zero missed workouts.&rdquo;</p>
-            <footer>
-              <Image src="/images/betteryou/testimonial-avatar-01.png" alt="Maya R." width={40} height={40} className={styles.testimonialAvatar} />
+          {TESTIMONIALS.map((t) => (
+            <blockquote key={t.name} className={styles.testimonialCard}>
               <div>
-                <strong>Maya R.</strong>
-                <small>NURSE · NIGHT SHIFTS</small>
+                <span className={styles.testimonialQuoteMark} aria-hidden="true">&ldquo;</span>
+                <p>{t.quote}</p>
               </div>
-            </footer>
-          </blockquote>
-          <blockquote>
-            <p>&ldquo;The morning check-in changed my whole day. I plan in two minutes and do the important thing first.&rdquo;</p>
-            <footer>
-              <Image src="/images/betteryou/testimonial-avatar-02.png" alt="Daniel K." width={40} height={40} className={styles.testimonialAvatar} />
-              <div>
-                <strong>Daniel K.</strong>
-                <small>FREELANCE DESIGNER</small>
-              </div>
-            </footer>
-          </blockquote>
-          <blockquote>
-            <p>&ldquo;On a rough week it didn&apos;t just push me — it listened. That&apos;s what kept me going with my goals.&rdquo;</p>
-            <footer>
-              <Image src="/images/betteryou/testimonial-avatar-03.png" alt="Sara A." width={40} height={40} className={styles.testimonialAvatar} />
-              <div>
-                <strong>Sara A.</strong>
-                <small>GRADUATE STUDENT</small>
-              </div>
-            </footer>
-          </blockquote>
+              <footer>
+                <span className={styles.testimonialInitials}>{t.initials}</span>
+                <div>
+                  <strong>{t.name}</strong>
+                  <small>{t.role}</small>
+                </div>
+              </footer>
+            </blockquote>
+          ))}
         </div>
       </section>
-
-      {/* Interactive Pricing */}
-      <V3PricingSection />
 
       {/* Interactive FAQ */}
       <V3FaqSection />
 
       {/* Final CTA */}
       <section className={styles.finalCta}>
-        <h2>
-          Become the best
-          <br />
-          <span>version of yourself.</span>
-        </h2>
-        <p>Start free today. Set your first check-in whenever you&apos;re ready.</p>
-        <div className={styles.heroActions} style={{ justifyContent: 'center' }}>
-          <Link href="/register" className={styles.ceruleanBtn}>
-            Start free today →
-          </Link>
-          <Link href="/login" className={styles.ghostBtn}>
-            Log in
-          </Link>
+        <div className={styles.finalCtaInner}>
+          <h2>
+            Become the best
+            <br />
+            <span>version of yourself.</span>
+          </h2>
+          <p>Start free today. Set your first check-in whenever you&apos;re ready.</p>
+          <div className={styles.finalCtaActions}>
+            <Link href="/register" className={styles.sampleCallBtn}>
+              <span>Hear a sample call</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4.3 3.2h2.1l1 2.6-1.3 1a7.2 7.2 0 003.1 3.1l1-1.3 2.6 1v2.1a1.2 1.2 0 01-1.3 1.2A9.7 9.7 0 013.1 4.5a1.2 1.2 0 011.2-1.3z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          </div>
         </div>
+        <div className={styles.finalCtaRidge} aria-hidden="true" />
       </section>
 
       {/* Footer */}
@@ -465,26 +667,30 @@ export default function Home() {
         <div className={styles.footerGrid}>
           <div className={styles.footerLinks}>
             <a href="#top">Home</a>
-            <a href="#features">Features</a>
+            <a href="#features">Product</a>
             <a href="#coach">Planner &amp; Tracker</a>
             <a href="#pricing">Pricing</a>
+            <a href="#goals">Example goals</a>
           </div>
           <div className={styles.footerCenter}>
-            <strong>BetterYou</strong>
+            <div className={styles.footerBrandLockup}>
+              <BetterYouMark size={22} />
+              <strong>BetterYou</strong>
+            </div>
             <p>An AI coach that remembers — and knows when to push.</p>
-            <Link href="/register" className={styles.ceruleanBtnSm}>Start free</Link>
+            <Link href="/register" className={styles.footerStartBtn}>Start free</Link>
           </div>
           <div className={styles.footerContact}>
-            <a href="mailto:support@betteryou.ai" className={styles.ghostBtn}>Contact us</a>
-            <small>support@betteryou.ai</small>
+            <a href="mailto:hello@betteryou.ai" className={styles.footerContactBtn}>Contact us</a>
+            <small>hello@betteryou.ai</small>
           </div>
         </div>
         <div className={styles.footerBottom}>
           <span>© 2026 BetterYou. All rights reserved.</span>
           <div>
-            <Link href="/login">Log in</Link>
-            <Link href="/register">Sign up</Link>
-            <Link href="/help">Help</Link>
+            <Link href="/help">Terms</Link>
+            <Link href="/help">Privacy</Link>
+            <Link href="/help">Cookies</Link>
           </div>
         </div>
         <div className={styles.footerWatermark} aria-hidden="true">BetterYou</div>
