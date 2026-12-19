@@ -610,6 +610,22 @@ export default function AdminPage() {
                       {aiDraft.hybridRoutingEnabled ? 'Enabled' : 'Disabled'}
                     </label>
                   </div>
+                  {aiDraft.hybridRoutingEnabled && aiDraft.adminActiveProvider && (
+                    <div
+                      style={{
+                        marginBottom: '12px',
+                        padding: '10px 12px',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(245, 158, 11, 0.45)',
+                        background: 'rgba(245, 158, 11, 0.1)',
+                        fontSize: '0.8rem',
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      <strong>Admin Testing Override is active ({aiDraft.adminPreferredModel || aiDraft.adminActiveProvider}):</strong>{' '}
+                      Admin accounts currently bypass Smart Hybrid Routing and use the Admin Sandbox model above. To test Smart Hybrid Routing on your admin account (and avoid extra Sandbox costs), set <em>Admin Testing provider</em> to <em>Use Live Users setting</em> and click Save.
+                    </div>
+                  )}
                   {aiDraft.hybridRoutingEnabled && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       <div className="provider-control-grid">
