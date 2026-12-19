@@ -180,3 +180,213 @@ html[data-theme="dark"] .v3-admin-page :is(.command-card,.usage-charts,.command-
 .v3-admin-page .v3-admin-rail-btn { justify-content: flex-start; }
 .v3-admin-page .v3-admin-count-pill { margin-left: auto; }
 .v3-metric-icon i { display: block; width: 16px; height: 16px; mask-size: contain; mask-position: center; mask-repeat: no-repeat; background: white; }
+
+/* Admin UI.pdf (Pages 11–15) — exact Figma Dev Mode geometry & tokens */
+.v3-admin-page .v3-metric-card { border-radius: 22px !important; min-height: 155px; box-shadow: 0 1px 2px rgba(13,27,42,0.04), 0 12px 32px -4px rgba(13,27,42,0.07); }
+.v3-admin-page .v3-metric-card strong { font-size: 34px !important; font-weight: 300; line-height: 1; }
+
+.command-scope-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: nowrap; }
+.command-scope-tabs {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 216px;
+  min-width: 216px;
+  height: 39px;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--color-bg, #F8F7F3);
+  border: 1px solid var(--color-border, #E3E8EC);
+  flex-shrink: 0;
+}
+.command-scope-tabs button {
+  height: 31px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary, #5B7088);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.command-scope-tabs button.is-active {
+  background: #2A9DBF;
+  color: #FFFFFF;
+}
+.command-scope-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 41px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 18px;
+}
+.command-scope-banner.is-live {
+  background: rgba(42, 157, 191, 0.12);
+  color: var(--color-text, #15304A);
+}
+.command-scope-banner.is-admin {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--color-text, #15304A);
+}
+.command-scope-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2A9DBF;
+  flex-shrink: 0;
+}
+.command-scope-banner.is-admin .command-scope-dot {
+  background: #D97706;
+}
+
+/* Smart Hybrid Routing block (38x22 switch + 10px 70/30 progress track) */
+.command-routing-panel {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border, #E3E8EC);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.command-routing-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.command-routing-head h3 {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  margin: 0 0 4px !important;
+}
+.command-routing-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary, #5B7088);
+  line-height: 1.45;
+}
+.command-switch-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.command-switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.command-switch-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-border, #CBD5E1);
+  transition: background 0.18s ease;
+}
+.command-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(13, 27, 42, 0.25);
+  transition: transform 0.18s ease;
+}
+.command-switch-input:checked + .command-switch-track {
+  background: #2A9DBF;
+}
+.command-switch-input:checked + .command-switch-track::after {
+  transform: translateX(16px);
+}
+.command-switch-input:focus-visible + .command-switch-track {
+  outline: 2px solid #2A9DBF;
+  outline-offset: 2px;
+}
+.command-switch-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text, #15304A);
+}
+.command-routing-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.command-routing-bar-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--color-text-secondary, #5B7088);
+}
+.command-routing-bar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.command-routing-bar-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.command-routing-bar-track {
+  display: flex;
+  gap: 4px;
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.command-routing-seg-routine {
+  background: #1B4965;
+  border-radius: 999px 0 0 999px;
+}
+.command-routing-seg-eq {
+  background: #2A9DBF;
+  border-radius: 0 999px 999px 0;
+}
+.command-routing-warn {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.1);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Voice & transcription: 3-column credit cards + stable 16px TTS/STT cards */
+.v3-admin-page .speech-summary { gap: 16px; }
+.v3-admin-page .speech-summary-card { border-radius: 16px; padding: 18px 20px; min-height: 185px; }
+.speech-summary-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.speech-summary-eyebrow { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-secondary, #5B7088); }
+.speech-status-chip { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.speech-status-chip.is-live { background: rgba(42, 157, 191, 0.14); color: #1B6B88; }
+.speech-status-chip.is-mirror { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-secondary); }
+html[data-theme="dark"] .speech-status-chip.is-live { color: #7DD3FC; }
+
+.command-credit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.v3-admin-page .command-credit-grid .credit-meter { border-radius: 16px; padding: 18px; }
+@media (max-width: 1120px) { .command-credit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .command-credit-grid { grid-template-columns: 1fr; } .command-scope-header { flex-wrap: wrap; } }
+
+/* Coaching prompts editor exact Figma spec (641px, Geist Mono 12px/21px) */
+.v3-admin-page[data-section="prompts"] .master-prompt-field textarea {
+  min-height: 641px;
+  border-radius: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 21px;
+}

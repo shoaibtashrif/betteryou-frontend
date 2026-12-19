@@ -96,6 +96,7 @@ export default function AdminPage() {
   const [routineAvailableModels, setRoutineAvailableModels] = useState<string[]>([]);
   const [eqAvailableModels, setEqAvailableModels] = useState<string[]>([]);
   const [keyTargetScope, setKeyTargetScope] = useState<'live' | 'admin'>('live');
+  const [modelScope, setModelScope] = useState<'live' | 'admin'>('live');
   const [modelsLoading, setModelsLoading] = useState(false);
   const [credentialBusy, setCredentialBusy] = useState(false);
   const [editingCredential, setEditingCredential] = useState<ProviderCredentialSummary | null>(null);
@@ -453,75 +454,93 @@ export default function AdminPage() {
               <div className="ai-settings-body">
                 <div hidden={section!=="models"} className="command-models">
                 <section className="command-card command-model-config" aria-label="AI model">
-                <div className="command-card-heading"><div><h2>AI model — Live Users</h2><p>Provider and model used for all regular users.</p></div><span className="settings-live-badge">Live Users</span></div>
-                <div className="provider-control-grid">
-                  <label>
-                    Live Users provider
-                    <select
-                      value={aiDraft.activeProvider}
-                      onChange={(event) => {
-                        const provider = event.target.value as AiProviderId;
-                        setAiDraft({ ...aiDraft, activeProvider: provider, preferredModel: '' });
-                        setAvailableModels([]);
-                        setKeyTargetScope('live');
-                        setEditingCredential(null);
-                        setCredentialDraft({ label: 'Primary key', apiKey: '', baseUrl: '', fallback: false });
-                        if (aiSettingsPayload.credentials.some((item) => item.provider === provider)) {
-                          void loadModels(provider);
-                        }
-                      }}
+                <div className="command-card-heading command-scope-header">
+                  <div>
+                    <h2>AI model</h2>
+                    <p>{modelScope === 'live' ? 'Provider and model used for all regular users.' : 'Admin-only sandbox for testing LLMs without affecting live users.'}</p>
+                  </div>
+                  <div className="command-scope-tabs" role="tablist" aria-label="AI model scope">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={modelScope === 'live'}
+                      className={modelScope === 'live' ? 'is-active' : ''}
+                      onClick={() => { setModelScope('live'); setKeyTargetScope('live'); }}
                     >
-                      {aiSettingsPayload.providers.map((provider) => (
-                        <option key={provider.id} value={provider.id}>{provider.name}</option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label>
-                    Live Users model
-                    <select
-                      value={aiDraft.preferredModel}
-                      onChange={(event) => setAiDraft({
-                        ...aiDraft,
-                        preferredModel: event.target.value,
-                      })}
+                      Live Users
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={modelScope === 'admin'}
+                      className={modelScope === 'admin' ? 'is-active' : ''}
+                      onClick={() => { setModelScope('admin'); setKeyTargetScope('admin'); }}
                     >
-                      {!availableModels.includes(aiDraft.preferredModel) && aiDraft.preferredModel && (
-                        <option value={aiDraft.preferredModel}>{aiDraft.preferredModel} (current)</option>
-                      )}
-                      {!aiDraft.preferredModel && <option value="">Choose a model</option>}
-                      {availableModels.map((model) => (
-                        <option key={model} value={model}>
-                          {model}
-                        </option>
-                      ))}
-                    </select>
-                    <small>
-                      Applies to all Live Users. Click &ldquo;Refresh models&rdquo; after adding an API key to populate this list.
-                    </small>
-                  </label>
+                      Admin Testing
+                    </button>
+                  </div>
                 </div>
 
-                <div
-                  style={{
-                    marginTop: '14px',
-                    padding: '14px',
-                    borderRadius: '12px',
-                    border: '1px dashed rgba(56, 189, 248, 0.45)',
-                    background: 'rgba(14, 116, 144, 0.08)',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '8px', flexWrap: 'wrap' }}>
-                    <div>
-                      <strong style={{ fontSize: '0.92rem' }}>Admin Testing (Sandbox) — Chat &amp; Voice LLM</strong>
-                      <div style={{ fontSize: '0.78rem', opacity: 0.78 }}>
-                        Only applies to Admin accounts so you can test LLMs freely without affecting Live Users.
-                      </div>
-                    </div>
-                    <span className="settings-live-badge" style={{ background: 'rgba(56, 189, 248, 0.16)', color: '#38bdf8' }}>
-                      {aiDraft.adminActiveProvider ? 'Admin Override Active' : 'Mirroring Live Users'}
-                    </span>
+                <div className={`command-scope-banner ${modelScope === 'admin' ? 'is-admin' : 'is-live'}`}>
+                  <span className="command-scope-dot" aria-hidden="true" />
+                  <span>
+                    {modelScope === 'live'
+                      ? `Live Users scope — active for all regular users (${aiDraft.activeProvider}${aiDraft.preferredModel ? ` · ${aiDraft.preferredModel}` : ''}).`
+                      : aiDraft.adminActiveProvider
+                        ? `Admin Testing override active — only Admin accounts use ${aiDraft.adminActiveProvider}${aiDraft.adminPreferredModel ? ` · ${aiDraft.adminPreferredModel}` : ''}. Live Users stay untouched.`
+                        : `Mirroring Live Users (${aiDraft.activeProvider}${aiDraft.preferredModel ? ` · ${aiDraft.preferredModel}` : ''}). Pick a provider below to isolate Admin Testing.`}
+                  </span>
+                </div>
+
+                {modelScope === 'live' ? (
+                  <div className="provider-control-grid">
+                    <label>
+                      Live Users provider
+                      <select
+                        value={aiDraft.activeProvider}
+                        onChange={(event) => {
+                          const provider = event.target.value as AiProviderId;
+                          setAiDraft({ ...aiDraft, activeProvider: provider, preferredModel: '' });
+                          setAvailableModels([]);
+                          setKeyTargetScope('live');
+                          setEditingCredential(null);
+                          setCredentialDraft({ label: 'Primary key', apiKey: '', baseUrl: '', fallback: false });
+                          if (aiSettingsPayload.credentials.some((item) => item.provider === provider)) {
+                            void loadModels(provider);
+                          }
+                        }}
+                      >
+                        {aiSettingsPayload.providers.map((provider) => (
+                          <option key={provider.id} value={provider.id}>{provider.name}</option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label>
+                      Live Users model
+                      <select
+                        value={aiDraft.preferredModel}
+                        onChange={(event) => setAiDraft({
+                          ...aiDraft,
+                          preferredModel: event.target.value,
+                        })}
+                      >
+                        {!availableModels.includes(aiDraft.preferredModel) && aiDraft.preferredModel && (
+                          <option value={aiDraft.preferredModel}>{aiDraft.preferredModel} (current)</option>
+                        )}
+                        {!aiDraft.preferredModel && <option value="">Choose a model</option>}
+                        {availableModels.map((model) => (
+                          <option key={model} value={model}>
+                            {model}
+                          </option>
+                        ))}
+                      </select>
+                      <small>
+                        Applies to all Live Users. Click &ldquo;Refresh models&rdquo; after adding an API key to populate this list.
+                      </small>
+                    </label>
                   </div>
+                ) : (
                   <div className="provider-control-grid">
                     <label>
                       Admin Testing provider
@@ -561,69 +580,72 @@ export default function AdminPage() {
                       </select>
                     </label>
 
-                    {aiDraft.adminActiveProvider && (
-                      <label>
-                        Admin Testing model
-                        <select
-                          value={aiDraft.adminPreferredModel || ''}
-                          onChange={(event) => setAiDraft({
-                            ...aiDraft,
-                            adminPreferredModel: event.target.value,
-                          })}
-                        >
-                          {!adminAvailableModels.includes(aiDraft.adminPreferredModel || '') && aiDraft.adminPreferredModel && (
-                            <option value={aiDraft.adminPreferredModel}>{aiDraft.adminPreferredModel} (current)</option>
-                          )}
-                          {!aiDraft.adminPreferredModel && <option value="">Choose a model</option>}
-                          {adminAvailableModels.map((model) => (
-                            <option key={model} value={model}>{model}</option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
+                    <label>
+                      Admin Testing model
+                      <select
+                        value={aiDraft.adminActiveProvider ? (aiDraft.adminPreferredModel || '') : aiDraft.preferredModel}
+                        disabled={!aiDraft.adminActiveProvider}
+                        onChange={(event) => setAiDraft({
+                          ...aiDraft,
+                          adminPreferredModel: event.target.value,
+                        })}
+                      >
+                        {!aiDraft.adminActiveProvider ? (
+                          <option value={aiDraft.preferredModel}>Same as Live Users ({aiDraft.preferredModel || 'default'})</option>
+                        ) : (
+                          <>
+                            {!adminAvailableModels.includes(aiDraft.adminPreferredModel || '') && aiDraft.adminPreferredModel && (
+                              <option value={aiDraft.adminPreferredModel}>{aiDraft.adminPreferredModel} (current)</option>
+                            )}
+                            {!aiDraft.adminPreferredModel && <option value="">Choose a model</option>}
+                            {adminAvailableModels.map((model) => (
+                              <option key={model} value={model}>{model}</option>
+                            ))}
+                          </>
+                        )}
+                      </select>
+                    </label>
                   </div>
-                </div>
+                )}
 
-                {/* Smart Hybrid Routing (70% Routine / 30% Emotional EQ) */}
-                <div
-                  style={{
-                    marginTop: '14px',
-                    padding: '14px',
-                    borderRadius: '12px',
-                    border: '1px solid rgba(52, 211, 153, 0.35)',
-                    background: 'rgba(16, 185, 129, 0.06)',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '10px', flexWrap: 'wrap' }}>
+                {/* Smart Hybrid Routing — Figma separate routing block with 38x22 switch & 70/30 bar */}
+                <div className="command-routing-panel">
+                  <div className="command-routing-head">
                     <div>
-                      <strong style={{ fontSize: '0.92rem' }}>Smart Hybrid Routing (70/30 Cost-Saving Split)</strong>
-                      <div style={{ fontSize: '0.78rem', opacity: 0.78 }}>
+                      <h3>Smart Hybrid Routing</h3>
+                      <p>
                         Routes routine check-ins/logs to a fast model and automatically escalates emotional or complex turns (sticky for 2–3 turns) to your flagship EQ model.
-                      </div>
+                      </p>
                     </div>
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer' }}>
+                    <label className="command-switch-wrap">
                       <input
                         type="checkbox"
+                        className="command-switch-input"
                         checked={Boolean(aiDraft.hybridRoutingEnabled)}
                         onChange={(e) => setAiDraft({ ...aiDraft, hybridRoutingEnabled: e.target.checked })}
                       />
-                      {aiDraft.hybridRoutingEnabled ? 'Enabled' : 'Disabled'}
+                      <span className="command-switch-track" aria-hidden="true" />
+                      <span className="command-switch-label">{aiDraft.hybridRoutingEnabled ? 'Enabled' : 'Disabled'}</span>
                     </label>
                   </div>
+
+                  {aiDraft.hybridRoutingEnabled && (
+                    <div className="command-routing-bar-wrap" aria-label="Target 70/30 routing split">
+                      <div className="command-routing-bar-legend">
+                        <span><i style={{ background: '#1B4965' }} /> Routine · 70%</span>
+                        <span><i style={{ background: '#2A9DBF' }} /> Emotional / EQ · 30%</span>
+                      </div>
+                      <div className="command-routing-bar-track">
+                        <span className="command-routing-seg-routine" style={{ flex: '70 1 0%' }} />
+                        <span className="command-routing-seg-eq" style={{ flex: '30 1 0%' }} />
+                      </div>
+                    </div>
+                  )}
+
                   {aiDraft.hybridRoutingEnabled && aiDraft.adminActiveProvider && (
-                    <div
-                      style={{
-                        marginBottom: '12px',
-                        padding: '10px 12px',
-                        borderRadius: '8px',
-                        border: '1px solid rgba(245, 158, 11, 0.45)',
-                        background: 'rgba(245, 158, 11, 0.1)',
-                        fontSize: '0.8rem',
-                        lineHeight: 1.45,
-                      }}
-                    >
+                    <div className="command-routing-warn">
                       <strong>Admin Testing Override is active ({aiDraft.adminPreferredModel || aiDraft.adminActiveProvider}):</strong>{' '}
-                      Admin accounts currently bypass Smart Hybrid Routing and use the Admin Sandbox model above. To test Smart Hybrid Routing on your admin account (and avoid extra Sandbox costs), set <em>Admin Testing provider</em> to <em>Use Live Users setting</em> and click Save.
+                      Admin accounts currently bypass Smart Hybrid Routing and use the Admin Sandbox model above. To test Smart Hybrid Routing on your admin account (and avoid extra Sandbox costs), switch to <em>Admin Testing</em> above, select <em>Same as Live Users</em>, and click Save.
                     </div>
                   )}
                   {aiDraft.hybridRoutingEnabled && (
