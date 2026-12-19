@@ -64,14 +64,15 @@ export default function CoachPage() {
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const canadianTimeZone = resolveCanadianTimeZone(state.profile.timezone);
   const [greeting, setGreeting] = useState('');
-  const [upgradePrompt, setUpgradePrompt] = useState<{ title: string; message: string } | null>(null);
+  const [upgradePrompt, setUpgradePrompt] = useState<{ kind: 'messages' | 'voice'; title: string; message: string } | null>(null);
   const voice = useVoiceCall({ conversationId: activeConversationId });
 
   useEffect(() => {
     if (voice.error && /free plan limit|upgrade to pro/i.test(voice.error)) {
       setUpgradePrompt({
-        title: "You've reached your Free voice limit",
-        message: voice.error,
+        kind: 'voice',
+        title: 'Your 30 call minutes are used',
+        message: 'Your free coach calls are used up. Upgrade to keep your calls going.',
       });
     }
   }, [voice.error]);
@@ -178,9 +179,13 @@ export default function CoachPage() {
         const body = await response.json().catch(() => null) as { error?: string; code?: string } | null;
         if (response.status === 402 || body?.code === 'FREE_LIMIT_REACHED') {
           dispatch({ type: 'REMOVE_CHAT_MESSAGE', payload: assistantMessage.id });
+          dispatch({ type: 'REMOVE_CHAT_MESSAGE', payload: userMessage.id });
+          // Preserve user's draft when blocked at the 100-message Free quota.
+          setInput(userMessage.content);
           setUpgradePrompt({
-            title: "You've reached your Free plan limit",
-            message: body?.error || 'You have used all 100 free messages this month. Upgrade to Pro for unlimited coaching messages and 600 monthly voice minutes.',
+            kind: 'messages',
+            title: "You've used your 100 messages",
+            message: 'Your free messages are used up. Upgrade to keep talking with your coach today.',
           });
           return;
         }
@@ -267,78 +272,61 @@ export default function CoachPage() {
       <>{voice.active && <VoiceCallStage status={voice.status} muted={voice.muted} error={voice.error} onMute={voice.toggleMute} onEnd={()=>voice.stopCall()} />}</>
       {upgradePrompt && (
         <div
+          className="v3-sub-modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-labelledby="upgrade-modal-title"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1300,
-            background: 'rgba(9, 17, 28, 0.72)',
-            backdropFilter: 'blur(6px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '20px',
-          }}
+          style={{ zIndex: 1300 }}
         >
-          <div
-            style={{
-              width: '100%',
-              maxWidth: '420px',
-              borderRadius: '20px',
-              padding: '28px 24px',
-              background: 'var(--color-surface, #102132)',
-              border: '1px solid rgba(42, 157, 191, 0.4)',
-              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
-              color: 'var(--color-text, #f8fafc)',
-              textAlign: 'center',
-            }}
-          >
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.12em', color: '#2a9dbf', textTransform: 'uppercase', marginBottom: '8px' }}>
-              UPGRADE TO PRO
+          <div className="v3-sub-modal v3-sub-welcome-modal">
+            <div className="v3-sub-modal-badge" style={{ width: 72, height: 72 }}>
+              {upgradePrompt.kind === 'voice' ? (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M6.6 4.8h3.2l1.4 3.8-2 1.5a10.6 10.6 0 004.5 4.5l1.5-2 3.8 1.4v3.2a1.8 1.8 0 01-1.9 1.8A14.2 14.2 0 014.8 6.7a1.8 1.8 0 011.8-1.9z" stroke="#FFFFFF" strokeWidth="1.9" strokeLinejoin="round" />
+                </svg>
+              ) : (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 18.5l1.6-3.7A7.5 7.5 0 1112 19.5a7.7 7.7 0 01-3.3-.7L5 18.5z" stroke="#FFFFFF" strokeWidth="1.9" strokeLinejoin="round" />
+                </svg>
+              )}
             </div>
-            <h2 id="upgrade-modal-title" style={{ margin: '0 0 10px', fontSize: '1.35rem', fontWeight: 600 }}>
-              {upgradePrompt.title}
-            </h2>
-            <p style={{ margin: '0 0 20px', fontSize: '0.9rem', opacity: 0.85, lineHeight: 1.55 }}>
-              {upgradePrompt.message}
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <Link
-                href="/subscribe"
-                onClick={() => setUpgradePrompt(null)}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '12px 18px',
-                  borderRadius: '999px',
-                  background: '#2a9dbf',
-                  color: '#ffffff',
-                  fontWeight: 600,
-                  fontSize: '0.92rem',
-                  textDecoration: 'none',
-                }}
-              >
-                Upgrade to Pro →
+            <span className="v3-sub-modal-pill">☆ FREE LIMIT REACHED</span>
+            <h2 id="upgrade-modal-title">{upgradePrompt.title}</h2>
+            <p className="v3-sub-modal-sub">{upgradePrompt.message}</p>
+            <ul className="v3-sub-modal-list">
+              <li><span>Unlimited messages and 600 call minutes</span><b>✓</b></li>
+              <li><span>Advanced memory system</span><b>✓</b></li>
+              <li><span>Accountability calls</span><b>✓</b></li>
+              <li><span>Planner &amp; Tracker</span><b>✓</b></li>
+            </ul>
+            <div className="v3-sub-modal-meta">
+              <span>Pro · cancel anytime</span>
+              <Link href="/subscribe" onClick={() => setUpgradePrompt(null)}>
+                Compare plans
               </Link>
-              <button
-                type="button"
-                onClick={() => setUpgradePrompt(null)}
-                style={{
-                  padding: '10px 16px',
-                  borderRadius: '999px',
-                  background: 'transparent',
-                  border: '1px solid rgba(148, 163, 184, 0.35)',
-                  color: 'inherit',
-                  fontSize: '0.86rem',
-                  cursor: 'pointer',
-                }}
-              >
-                Maybe later
-              </button>
             </div>
+            <Link
+              href="/subscribe"
+              className="v3-sub-modal-primary"
+              onClick={() => setUpgradePrompt(null)}
+            >
+              Upgrade to Pro →
+            </Link>
+            <button
+              type="button"
+              onClick={() => setUpgradePrompt(null)}
+              style={{
+                marginTop: 12,
+                background: 'transparent',
+                border: 0,
+                color: 'var(--color-text-secondary, #5B7088)',
+                fontSize: 13,
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              Maybe later
+            </button>
           </div>
         </div>
       )}

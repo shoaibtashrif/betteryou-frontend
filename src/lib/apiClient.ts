@@ -428,6 +428,13 @@ async function requestJson<T>(path: string, init: RequestInit): Promise<T> {
   return body;
 }
 
+export interface BillingPriceInfo {
+  id: string;
+  unitAmount: number;
+  currency: string;
+  interval: 'month' | 'year';
+}
+
 export interface BillingStatus {
   configured: boolean;
   managed?: boolean;
@@ -435,11 +442,32 @@ export interface BillingStatus {
   paid_until?: string | null;
   cancel_at_period_end?: boolean;
   status?: string;
+  prices?: {
+    month: BillingPriceInfo | null;
+    year: BillingPriceInfo | null;
+  };
+  activeContract?: {
+    interval: 'month' | 'year' | null;
+    unitAmount: number | null;
+    currency: string | null;
+    activeSince: string | null;
+    latestReceiptUrl: string | null;
+  } | null;
+  usage?: {
+    messagesThisMonth: number;
+    messagesLimit: number;
+    voiceMinutesThisMonth: number;
+    voiceMinutesLimit: number;
+  };
 }
-export async function billingRequest<T>(action = '', method = 'GET'): Promise<T> {
+export async function billingRequest<T>(
+  action = '',
+  method = 'GET',
+  payload?: Record<string, unknown>,
+): Promise<T> {
   const response = await fetch(apiUrl('/api/v1/billing' + (action ? '/' + action : '')), {
     method, headers: { Authorization: `Bearer ${readToken()}`, 'Content-Type': 'application/json' },
-    ...(method === 'POST' ? { body: '{}' } : {}), cache: 'no-store',
+    ...(method === 'POST' ? { body: JSON.stringify(payload ?? {}) } : {}), cache: 'no-store',
   });
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || 'Unable to reach billing. Please try again.');
