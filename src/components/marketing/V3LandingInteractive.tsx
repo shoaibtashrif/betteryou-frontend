@@ -2,112 +2,146 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import styles from '@/app/landing.module.css';
 
-interface GoalChip {
-  id: string;
-  label: string;
-  sub: string;
-  color: string;
-  bg: string;
-  icon: 'doc' | 'run' | 'phone' | 'book' | 'moon' | 'cook' | 'heart' | 'stretch' | 'coin' | 'sun' | 'globe' | 'date' | 'gym' | 'lang' | 'steps';
-}
-
+interface GoalChip { id: string; label: string; sub: string; color: string; icon: string; width: number; }
 const GOAL_ROWS: GoalChip[][] = [
   [
-    { id: 'proposal', label: 'Ship client proposal', sub: 'This week', color: '#60A5FA', bg: 'rgba(96,165,250,0.18)', icon: 'doc' },
-    { id: 'run', label: '30-min run', sub: '21 days', color: '#34D399', bg: 'rgba(52,211,153,0.18)', icon: 'run' },
-    { id: 'mom', label: 'Call mom every Sunday', sub: '', color: '#2A9DBF', bg: 'rgba(42,157,191,0.18)', icon: 'phone' },
-    { id: 'read', label: 'Read 20 pages', sub: 'Daily', color: '#F59E0B', bg: 'rgba(245,158,11,0.18)', icon: 'book' },
-    { id: 'sleep', label: 'Lights out by 11 PM', sub: 'Daily', color: '#A78BFA', bg: 'rgba(167,139,250,0.18)', icon: 'moon' },
+    {
+      "id": "proposal",
+      "label": "Ship the client proposal",
+      "sub": "This week",
+      "color": "#2A9DBF",
+      "icon": "6804842c6d7e93b4.svg",
+      "width": 359
+    },
+    {
+      "id": "run",
+      "label": "30-min run",
+      "sub": "21 days",
+      "color": "#2FB36B",
+      "icon": "de0cb05285b1f9b8.svg",
+      "width": 246
+    },
+    {
+      "id": "mom",
+      "label": "Call mum every Sunday",
+      "sub": "",
+      "color": "#2A9DBF",
+      "icon": "6e3fb2ca7f4611d9.svg",
+      "width": 335
+    },
+    {
+      "id": "read",
+      "label": "Read 20 pages",
+      "sub": "",
+      "color": "#E9B44C",
+      "icon": "38f89479da7e0065.svg",
+      "width": 260
+    },
+    {
+      "id": "sleep",
+      "label": "Lights out by 11 PM",
+      "sub": "Nightly",
+      "color": "#8B7CF6",
+      "icon": "f8dff3b13da759c7.svg",
+      "width": 311
+    }
   ],
   [
-    { id: 'cook', label: 'Cook at home', sub: '4x a week', color: '#FB923C', bg: 'rgba(251,146,60,0.18)', icon: 'cook' },
-    { id: 'mood', label: 'Mood check-in', sub: 'Daily', color: '#38BDF8', bg: 'rgba(56,189,248,0.18)', icon: 'heart' },
-    { id: 'stretch', label: '10-min stretch', sub: 'Daily', color: '#2DD4BF', bg: 'rgba(45,212,191,0.18)', icon: 'stretch' },
-    { id: 'save', label: 'Save $200', sub: 'This month', color: '#FBBF24', bg: 'rgba(251,191,36,0.18)', icon: 'coin' },
-    { id: 'phonefree', label: 'Phone-free mornings', sub: 'Daily', color: '#818CF8', bg: 'rgba(129,140,248,0.18)', icon: 'sun' },
+    {
+      "id": "cook",
+      "label": "Cook at home",
+      "sub": "4x a week",
+      "color": "#E8846B",
+      "icon": "c9f316e382bb5c89.svg",
+      "width": 284
+    },
+    {
+      "id": "mood",
+      "label": "Mood check-in",
+      "sub": "",
+      "color": "#2A9DBF",
+      "icon": "0cc87bae0592dd73.svg",
+      "width": 250
+    },
+    {
+      "id": "stretch",
+      "label": "10-min stretch",
+      "sub": "",
+      "color": "#2FB36B",
+      "icon": "585575b1c121bb98.svg",
+      "width": 258
+    },
+    {
+      "id": "save",
+      "label": "Save $200",
+      "sub": "This month",
+      "color": "#E9B44C",
+      "icon": "03c7e0afa6bf33cb.svg",
+      "width": 263
+    },
+    {
+      "id": "phonefree",
+      "label": "Phone-free mornings",
+      "sub": "",
+      "color": "#8B7CF6",
+      "icon": "4237df16bf267509.svg",
+      "width": 307
+    }
   ],
   [
-    { id: 'portfolio', label: 'Portfolio site', sub: '2 weeks', color: '#60A5FA', bg: 'rgba(96,165,250,0.18)', icon: 'globe' },
-    { id: 'date', label: 'Date night', sub: 'Fridays', color: '#F472B6', bg: 'rgba(244,114,182,0.18)', icon: 'date' },
-    { id: 'gym', label: 'Gym 3x this week', sub: 'Mon · Wed · Fri', color: '#4ADE80', bg: 'rgba(74,222,128,0.18)', icon: 'gym' },
-    { id: 'spanish', label: 'Learn 10 Spanish words', sub: 'Daily', color: '#FBBF24', bg: 'rgba(251,191,36,0.18)', icon: 'lang' },
-    { id: 'steps', label: '10k steps', sub: 'Daily', color: '#34D399', bg: 'rgba(52,211,153,0.18)', icon: 'steps' },
-  ],
+    {
+      "id": "portfolio",
+      "label": "Finish the portfolio site",
+      "sub": "2 weeks",
+      "color": "#2A9DBF",
+      "icon": "00a1857bf80c2d60.svg",
+      "width": 342
+    },
+    {
+      "id": "date",
+      "label": "Date night",
+      "sub": "Fridays",
+      "color": "#E8846B",
+      "icon": "dbbc294b31a863f9.svg",
+      "width": 238
+    },
+    {
+      "id": "gym",
+      "label": "Gym 3x this week",
+      "sub": "Mon \u00b7 Wed \u00b7 Fri",
+      "color": "#2FB36B",
+      "icon": "ced67e342b41459a.svg",
+      "width": 343
+    },
+    {
+      "id": "spanish",
+      "label": "Learn 10 Spanish words",
+      "sub": "",
+      "color": "#E9B44C",
+      "icon": "272099a1707ff806.svg",
+      "width": 331
+    },
+    {
+      "id": "steps",
+      "label": "10k steps",
+      "sub": "",
+      "color": "#2FB36B",
+      "icon": "fbc4423214c03f35.svg",
+      "width": 219
+    },
+    {
+      "id": "meditate",
+      "label": "Meditate 5 min",
+      "sub": "Mornings",
+      "color": "#8B7CF6",
+      "icon": "5ef6ec428c4a3cf6.svg",
+      "width": 286
+    }
+  ]
 ];
-
-function GoalIcon({ icon, active }: { icon: GoalChip['icon']; active: boolean }) {
-  if (active) {
-    return (
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M3.5 8.2L6.6 11.3L12.8 4.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  switch (icon) {
-    case 'run':
-    case 'steps':
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M8 2.5v11M4.5 6.5L8 3l3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'phone':
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M4.2 3.2h2.2l1 2.7-1.4 1a7.4 7.4 0 003.1 3.1l1-1.4 2.7 1v2.2a1.2 1.2 0 01-1.3 1.2A9.8 9.8 0 013 4.5a1.2 1.2 0 011.2-1.3z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'book':
-    case 'lang':
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M3 3.5h4.2a1.8 1.8 0 011.8 1.8v7.2a1.5 1.5 0 00-1.5-1.5H3V3.5zM13 3.5H8.8A1.8 1.8 0 007 5.3v7.2A1.5 1.5 0 018.5 11H13V3.5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'moon':
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M12.3 9.8A5.2 5.2 0 016.2 3.7a5.3 5.3 0 106.1 6.1z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'heart':
-    case 'date':
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M8 13s-4.6-2.9-4.6-6.2A2.6 2.6 0 018 4.9a2.6 2.6 0 014.6 1.9C12.6 10.1 8 13 8 13z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'coin':
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <circle cx="8" cy="8" r="5.2" stroke="currentColor" strokeWidth="1.4" />
-          <path d="M8 5v6M6.5 6.8c0-.7.7-1.1 1.5-1.1s1.5.4 1.5 1.1-.7 1-1.5 1.2-1.5.5-1.5 1.2.7 1.1 1.5 1.1 1.5-.4 1.5-1.1" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
-      );
-    case 'gym':
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M2.5 8h11M4.5 5.5v5M11.5 5.5v5M3 6.5v3M13 6.5v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      );
-    case 'sun':
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <circle cx="8" cy="8" r="2.6" stroke="currentColor" strokeWidth="1.4" />
-          <path d="M8 2.2v1.6M8 12.2v1.6M2.2 8h1.6M12.2 8h1.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-        </svg>
-      );
-    default:
-      return (
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <circle cx="8" cy="8" r="4.5" stroke="currentColor" strokeWidth="1.5" />
-          <circle cx="8" cy="8" r="1.5" fill="currentColor" />
-        </svg>
-      );
-  }
-}
 
 const FAQS = [
   {
@@ -148,10 +182,10 @@ export function V3PricingSection() {
             </h2>
           </div>
           <div className={styles.billingToggle} role="group" aria-label="Billing cycle">
-            <button type="button" className={!yearly ? styles.billingActive : ''} onClick={() => setYearly(false)}>
+            <button type="button" aria-pressed={!yearly} className={!yearly ? styles.billingActive : ''} onClick={() => setYearly(false)}>
               Monthly
             </button>
-            <button type="button" className={yearly ? styles.billingActive : ''} onClick={() => setYearly(true)}>
+            <button type="button" aria-pressed={yearly} className={yearly ? styles.billingActive : ''} onClick={() => setYearly(true)}>
               Yearly <span>· −20%</span>
             </button>
           </div>
@@ -240,34 +274,21 @@ export function V3GoalPickerSection() {
       <div className={styles.goalRowsBleed}>
         {GOAL_ROWS.map((row, rIdx) => (
           <div key={rIdx} className={styles.goalRow}>
-            {row.map((item) => {
-              const active = selectedId === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
+            {[0, 1].map(copy => <div key={copy} className={styles.goalRowCopy} aria-hidden={copy === 1 ? true : undefined}>
+              {row.map(item => {
+                const active = selectedId === item.id;
+                return <button key={item.id} type="button" tabIndex={copy === 1 ? -1 : 0} aria-pressed={active}
                   onClick={() => setSelectedId(item.id)}
-                  className={`${styles.goalPill} ${active ? styles.goalPillActive : ''}`}
-                >
-                  <span
-                    className={styles.goalIconCircle}
-                    style={
-                      active
-                        ? { background: '#2A9DBF', color: '#FFFFFF' }
-                        : { background: item.bg, color: item.color }
-                    }
-                  >
-                    <GoalIcon icon={item.icon} active={active} />
+                  style={{ width: item.width }}
+                  className={`${styles.goalPill} ${active ? styles.goalPillActive : ''}`}>
+                  <span className={styles.goalIconCircle} style={{ background: `linear-gradient(135deg, #ffffff47, transparent), ${item.color}` }}>
+                    <Image src={'/images/figma/landing-review/' + item.icon} width={18} height={18} alt="" />
                   </span>
                   <span className={styles.goalLabel}>{item.label}</span>
-                  {active ? (
-                    <span className={styles.goalAddedBadge}>Added</span>
-                  ) : (
-                    item.sub && <span className={styles.goalSub}>· {item.sub}</span>
-                  )}
-                </button>
-              );
-            })}
+                  {active ? <span className={styles.goalAddedBadge}>Added</span> : item.sub && <span className={styles.goalSub}>· {item.sub}</span>}
+                </button>;
+              })}
+            </div>)}
           </div>
         ))}
       </div>
@@ -293,7 +314,7 @@ export function V3FaqSection() {
           <h2>
             Questions,
             <br />
-            <span>answered straight</span>
+            <span>answered straight.</span>
           </h2>
           <p>Still unsure? Ask BetterYou itself — the free plan takes 30 seconds to start.</p>
         </div>
@@ -306,12 +327,14 @@ export function V3FaqSection() {
                   type="button"
                   className={styles.faqTrigger}
                   aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${idx}`}
+                  id={`faq-question-${idx}`}
                   onClick={() => setOpenIdx(isOpen ? -1 : idx)}
                 >
                   <span>{item.q}</span>
                   <span className={styles.faqSymbol}>{isOpen ? '−' : '+'}</span>
                 </button>
-                {isOpen && <p className={styles.faqAnswer}>{item.a}</p>}
+                <div id={`faq-answer-${idx}`} role="region" aria-labelledby={`faq-question-${idx}`} hidden={!isOpen}><p className={styles.faqAnswer}>{item.a}</p></div>
               </div>
             );
           })}

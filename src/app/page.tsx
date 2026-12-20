@@ -10,6 +10,7 @@ import {
 import styles from './landing.module.css';
 import HeroPhonePreview from '@/components/marketing/HeroPhonePreview';
 import HeroMotionControls from '@/components/marketing/HeroMotionControls';
+import { TimelineMockup, SummitArtwork, CoachChatShowcase } from '@/components/marketing/LandingArtwork';
 
 export const metadata: Metadata = {
   title: 'BetterYou — Become the best version of yourself',
@@ -25,39 +26,40 @@ const TIMELINE_CARDS: Array<{
   quote: string;
   icon: TimelineIconType;
   image: string | null;
+  mockup?: 'planner' | 'tracker';
 }> = [
   {
     time: '7:00 AM',
     title: 'Morning check-in',
-    quote: '"What makes today a win?"',
+    quote: '“Morning! What would make today feel like a win?”',
     icon: 'sun',
     image: '/images/betteryou/day-morning.png',
   },
   {
     time: '9:00 AM',
-    title: 'Deep work',
-    quote: 'Phone in the other room. Proposal first.',
+    title: 'Planner',
+    quote: '“Proposal at 10, gym at 6 — added to your planner.”',
     icon: 'laptop',
-    image: '/images/betteryou/day-deepwork.png',
+    image: null, mockup: 'planner',
   },
   {
     time: '11:00 AM',
-    title: 'The call',
-    quote: '"Two hours in. Where are you at?"',
+    title: 'Quick call',
+    quote: '“Hey, two hours in — how’s it going?”',
     icon: 'phone',
     image: '/images/betteryou/day-call.png',
   },
   {
     time: '5:45 PM',
-    title: 'Gym goal',
-    quote: '"Leaving now? I\'ll check at 6:50 PM."',
+    title: 'Tracker',
+    quote: '“Workout logged. 4 of 5 this week — keep the streak.”',
     icon: 'gym',
-    image: '/images/betteryou/day-gym.png',
+    image: null, mockup: 'tracker',
   },
   {
     time: '9:00 PM',
     title: 'Evening review',
-    quote: '3 of 3 done. Streak: 21 days.',
+    quote: '“You did everything you planned. Proud of you — rest well.”',
     icon: 'moon',
     image: null,
   },
@@ -211,7 +213,7 @@ export default function Home() {
             </a>
           </div>
           <div className={styles.manifestoMarkWrap} aria-hidden="true">
-            <BetterYouMark size={28} />
+            <BetterYouMark size={40.5} />
           </div>
           <blockquote className={styles.manifestoQuote}>
             BetterYou is a coach that remembers — and knows when to push. It learns your goals, holds you to the plan
@@ -232,8 +234,7 @@ export default function Home() {
             </h2>
           </div>
           <p>
-            Your coach checks in five times a day — a morning plan, focus block, a call, your workout and an evening
-            review. Small moments that add up to a day you&apos;re proud of.
+            Your coach shows up through the day like a friend who keeps you honest — a plan in the morning, a quick call, your progress tracked and a calm wind-down at night.
           </p>
         </div>
 
@@ -252,18 +253,19 @@ export default function Home() {
           {TIMELINE_CARDS.map((card) => (
             <article key={card.time} className={styles.timelineCard}>
               <span className={styles.timelineTime}>{card.time}</span>
-              <div className={`${styles.timelineVisual} ${!card.image ? styles.timelineVisualReview : ''}`}>
-                {card.image ? (
+              <div className={`${styles.timelineVisual} ${!card.image && !card.mockup ? styles.timelineVisualReview : ''}`}>
+                {card.mockup ? <TimelineMockup kind={card.mockup} /> : card.image ? (
                   <Image
-                    src={card.image}
+                    src="/images/figma/landing-review/d27ab85a96521ded.png"
+                    className={card.icon === 'phone' ? styles.timelineCallArt : styles.timelineMorningArt}
                     alt={card.title}
                     fill
                     sizes="(max-width: 600px) 80vw, 240px"
-                    style={{ objectFit: 'cover', objectPosition: 'center' }}
+                    unoptimized
                   />
                 ) : (
                   <div className={styles.reviewRingWrap}>
-                    <span className={styles.reviewRing}>3/3</span>
+                    <span className={styles.reviewRing}>Day 21</span>
                   </div>
                 )}
                 <span className={styles.timelineIcon}>
@@ -329,7 +331,7 @@ export default function Home() {
             </div>
             <div className={styles.bentoCenterMountainWrap} aria-hidden="true">
               <Image
-                src="/images/figma/landing-dot-ridge.svg"
+                src="/images/figma/landing-review/487c3d37e2072991.svg"
                 width={420}
                 height={180}
                 alt=""
@@ -376,19 +378,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Coach Chat Showcase: When you don't feel like it. Coach does. */}
-      <section className={styles.showcaseSection}>
-        <div className={styles.showcaseCard}>
-          <Image
-            src="/images/betteryou/landing-visual-01.png"
-            alt="When you don't feel like it. Coach does."
-            width={1200}
-            height={780}
-            sizes="(max-width: 960px) 100vw, 1200px"
-            className={styles.showcaseImage}
-          />
-        </div>
-      </section>
+      <CoachChatShowcase />
 
       {/* Every summit starts with one goal */}
       <section className={styles.summitOuter}>
@@ -413,59 +403,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className={styles.summitGraphic} aria-hidden="true">
-            <svg viewBox="0 0 520 320" width="100%" height="100%" preserveAspectRatio="xMaxYMax meet">
-              <defs>
-                <linearGradient id="summitBack" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2A9DBF" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#0F263B" stopOpacity="0.04" />
-                </linearGradient>
-                <linearGradient id="summitMid" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="#132F47" stopOpacity="0.12" />
-                </linearGradient>
-                <linearGradient id="summitFront" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#4A9BE0" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#14324C" stopOpacity="0.18" />
-                </linearGradient>
-              </defs>
-              {/* Layered mountain peaks */}
-              <path d="M10 320 L165 180 L265 230 L385 118 L520 320 Z" fill="url(#summitBack)" />
-              <path d="M90 320 L250 155 L340 205 L440 140 L520 320 Z" fill="url(#summitMid)" />
-              <path d="M160 320 L335 95 L425 220 L520 320 Z" fill="url(#summitFront)" />
-
-              {/* Summit flagpole & pennant */}
-              <line x1="335" y1="95" x2="335" y2="48" stroke="#E2E8F0" strokeWidth="1.8" />
-              <path d="M335 48 L368 58 L335 68 Z" fill="#2A9DBF" />
-
-              {/* Dotted ascent path */}
-              <path
-                d="M115 288 C180 264, 232 232, 275 188 C302 160, 320 132, 335 95"
-                fill="none"
-                stroke="#7DD3FC"
-                strokeWidth="2"
-                strokeDasharray="3 6"
-                strokeLinecap="round"
-              />
-
-              {/* Milestone nodes */}
-              <circle cx="115" cy="288" r="4.5" fill="#4A9BE0" stroke="#0E2236" strokeWidth="2" />
-              <circle cx="242" cy="218" r="5" fill="#7DD3FC" stroke="#0E2236" strokeWidth="2" />
-              <circle cx="312" cy="138" r="5.5" fill="#FFFFFF" stroke="#2A9DBF" strokeWidth="2.5" />
-
-              {/* Day 1 pill */}
-              <rect x="64" y="276" width="42" height="20" rx="10" fill="rgba(13, 27, 42, 0.72)" stroke="rgba(125,211,252,0.22)" />
-              <text x="85" y="290" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="var(--font-mono, monospace)">Day 1</text>
-
-              {/* Day 7 pill */}
-              <rect x="254" y="206" width="44" height="20" rx="10" fill="rgba(13, 27, 42, 0.78)" stroke="rgba(125,211,252,0.26)" />
-              <text x="276" y="220" textAnchor="middle" fill="#CBD5E1" fontSize="10" fontFamily="var(--font-mono, monospace)">Day 7</text>
-
-              {/* Day 30 pill */}
-              <rect x="324" y="126" width="52" height="22" rx="11" fill="rgba(13, 27, 42, 0.85)" stroke="rgba(125,211,252,0.35)" />
-              <text x="350" y="140" textAnchor="middle" fill="#FFFFFF" fontSize="10.5" fontWeight="600" fontFamily="var(--font-mono, monospace)">Day 30</text>
-            </svg>
-          </div>
+          <SummitArtwork />
         </div>
       </section>
 
@@ -486,7 +424,7 @@ export default function Home() {
             <div className={styles.scheduledCallsList}>
               {SCHEDULED_CALL_SLOTS.map((slot) => (
                 <div key={slot.time} className={styles.scheduledCallRow}>
-                  <span className={styles.scheduledCallTime}>◷ {slot.time}</span>
+                  <span className={styles.scheduledCallTime}><Image src="/images/figma/landing-review/e40cc80d21e23673.svg" width={16} height={16} alt="" /> {slot.time}</span>
                   <strong>{slot.label}</strong>
                 </div>
               ))}
@@ -496,15 +434,16 @@ export default function Home() {
         <div className={styles.dawnPhotoWrap}>
           <div className={styles.accountabilityVisualWrap}>
             <Image
-              src="/images/betteryou/accountability-call-woman.png"
+              src="/images/figma/landing-review/d2b8f66f7099ec29.png"
               alt="Accountability call with BetterYou"
               width={680}
               height={680}
               sizes="(max-width: 960px) 100vw, 520px"
               className={styles.dawnPhoto}
+              unoptimized
             />
             <div className={styles.accountabilityCallPill}>
-              <span className={styles.accountabilityCallIcon} aria-hidden="true">📞</span>
+              <span className={styles.accountabilityCallIcon} aria-hidden="true"><Image src="/images/figma/landing-review/13d0afe4220f2e20.svg" width={18} height={18} alt="" /></span>
               <div>
                 <strong>BetterYou</strong>
                 <small>Accountability call · 02:14</small>
@@ -548,7 +487,7 @@ export default function Home() {
             </div>
             <div className={styles.metricChartSlot}>
               <Image
-                src="/images/figma/landing-area.svg"
+                src="/images/figma/landing-review/da469cdd168db3c9.svg"
                 width={330}
                 height={156}
                 alt=""
@@ -564,7 +503,7 @@ export default function Home() {
             </div>
             <div className={styles.metricChartSlot}>
               <Image
-                src="/images/figma/landing-line.svg"
+                src="/images/figma/landing-review/7a9606691b3e4e71.svg"
                 width={220}
                 height={150}
                 alt=""
@@ -574,9 +513,6 @@ export default function Home() {
           </article>
         </div>
       </section>
-
-      {/* Interactive Pricing (Moved directly after metrics, before goals per Figma QA #26) */}
-      <V3PricingSection />
 
       {/* Interactive Goal Picker */}
       <V3GoalPickerSection />
@@ -596,11 +532,13 @@ export default function Home() {
             <article key={item.title} className={styles.cornerCardBox}>
               <div className={styles.cornerImgWrap}>
                 <Image
-                  src={item.image}
+                  src="/images/figma/landing-review/707bbc227498a4e4.png"
+                  data-art={item.title}
+                  unoptimized
                   alt={item.title}
                   fill
                   sizes="(max-width: 960px) 100vw, 380px"
-                  style={{ objectFit: 'cover' }}
+                  
                 />
               </div>
               <div className={styles.cornerCardBody}>
@@ -617,17 +555,17 @@ export default function Home() {
 
       {/* Testimonials */}
       <section className={styles.testimonialsSection}>
-        <span className={styles.eyebrow}>WHAT MEMBERS SAY</span>
+        <span className={styles.eyebrow}>WHAT MEMBERS SAY · PREVIEW EXAMPLES</span>
         <h2>Real people. Real follow-through.</h2>
         <div className={styles.testimonialsGrid}>
-          {TESTIMONIALS.map((t) => (
-            <blockquote key={t.name} className={styles.testimonialCard}>
+          {[...TESTIMONIALS, TESTIMONIALS[0]].map((t, index) => (
+            <blockquote key={index} className={styles.testimonialCard}>
               <div>
                 <span className={styles.testimonialQuoteMark} aria-hidden="true">&ldquo;</span>
                 <p>{t.quote}</p>
               </div>
               <footer>
-                <span className={styles.testimonialInitials}>{t.initials}</span>
+                <Image className={styles.testimonialInitials} src={'/images/figma/landing-review/' + ['ca32cb9b7f8f03ae.png', '244f5890341e70b2.png', '9d99b67724353bb9.png'][index % 3]} alt="" width={40} height={40} />
                 <div>
                   <strong>{t.name}</strong>
                   <small>{t.role}</small>
@@ -637,6 +575,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <V3PricingSection />
 
       {/* Interactive FAQ */}
       <V3FaqSection />

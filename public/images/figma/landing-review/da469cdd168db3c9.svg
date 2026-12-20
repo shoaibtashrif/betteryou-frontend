@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="330.974" height="280" viewBox="0 0 330.974 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Area chart">
+<path id="Vector" d="M0.53033 106L30.5303 76L60.5303 90L90.5303 46L120.53 58L150.53 26L180.53 44L210.53 16L240.53 34L270.53 8L300.53 22L330.53 0V156H0.53033V106Z" fill="url(#paint0_linear_0_19)"/>
+<path id="Vector_2" d="M0.53033 120L30.5303 90L60.5303 104L90.5303 60L120.53 72L150.53 40L180.53 58L210.53 30L240.53 48L270.53 22L300.53 36L330.53 14" stroke-width="1.5" stroke="#2A9DBF"/>
+<line id="Line" x1="151.03" y1="170" x2="151.03" y2="280" stroke="white" stroke-opacity="0.12"/>
+<circle id="Ellipse" cx="150.53" cy="40" r="3.5" fill="#DCEFF0" stroke-width="3" stroke="#2A9DBF"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_19" x1="165.53" y1="0" x2="165.53" y2="156" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2A9DBF" stop-opacity="0.35"/>
+<stop offset="1" stop-color="#2A9DBF" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>
