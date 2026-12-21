@@ -621,8 +621,8 @@ export default function Home() {
             <Link href="/register" className={styles.footerStartBtn}>Start free</Link>
           </div>
           <div className={styles.footerContact}>
-            <a href="mailto:hello@betteryou.ai" className={styles.footerContactBtn}>Contact us</a>
-            <small>hello@betteryou.ai</small>
+            <a href="mailto:support@betteryoucoach.com" className={styles.footerContactBtn}>Contact us</a>
+            <small>support@betteryoucoach.com</small>
           </div>
         </div>
         <div className={styles.footerBottom}>

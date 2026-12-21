@@ -192,7 +192,7 @@ export default function HelpPage() {
                 Show all
               </button>
             )}
-            <a href="mailto:support@sergeant.ai" className="v3-pill-btn v3-pill-btn-navy">
+            <a href="mailto:support@betteryoucoach.com" className="v3-pill-btn v3-pill-btn-navy">
               Email support ↗
             </a>
           </div>
@@ -201,7 +201,7 @@ export default function HelpPage() {
         <div className="v3-help-faq-list">
           {filteredFaqs.length === 0 ? (
             <p style={{ color: 'var(--color-text-secondary)', padding: '16px 0', margin: 0 }}>
-              No articles match &ldquo;{query}&rdquo;. Try another keyword or email support@sergeant.ai.
+              No articles match &ldquo;{query}&rdquo;. Try another keyword or email support@betteryoucoach.com.
             </p>
           ) : (
             filteredFaqs.map((item) => {
