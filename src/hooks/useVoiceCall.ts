@@ -260,13 +260,13 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
 
     try {
       const media = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            channelCount: 1,
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
       mediaRef.current = media;
       const ticket = await createVoiceTicket(conversationId, scheduleId);
       if (!mountedRef.current) {
@@ -278,7 +278,7 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
       const context = new AudioContext({ latencyHint: 'interactive' });
       audioContextRef.current = context;
       await Promise.all([
-        context.audioWorklet.addModule('/audio/pcm-capture-worklet.js?v=3'),
+        context.audioWorklet.addModule('/audio/pcm-capture-worklet.js?v=4'),
         context.audioWorklet.addModule('/audio/pcm-playback-worklet.js?v=4'),
       ]);
       await context.resume();
@@ -387,6 +387,9 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
     mediaRef.current?.getAudioTracks().forEach((track) => {
       track.enabled = !next;
     });
+    if (!next && audioContextRef.current?.state === 'suspended') {
+      void audioContextRef.current.resume().catch(() => {});
+    }
     captureNodeRef.current?.port.postMessage({ type: 'mute', muted: next });
     const socket = socketRef.current;
     if (socket?.readyState === WebSocket.OPEN) {

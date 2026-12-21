@@ -1,31 +1,39 @@
 class SergeantPcmCaptureProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.noiseFloor = 0.008;
-    this.gain = 1;
+    this.noiseFloor = 0.012;
+    this.gain = 0;
     this.hangoverFrames = 0;
     this.attackFrames = 0;
+    this.unmuteBlankFrames = 0;
     this.speaking = false;
     this.previousInput = 0;
     this.previousOutput = 0;
     this.muted = false;
-    const cutoffHz = 80;
+    // 100 Hz high-pass removes AC/fan rumble, desk bumps, and mic handling thumps.
+    const cutoffHz = 100;
     const timeConstant = 1 / (2 * Math.PI * cutoffHz);
     this.highPassAlpha = timeConstant / (timeConstant + (1 / sampleRate));
     // Deepgram works well with 20 ms streaming frames. AudioWorklet renders
-    // much smaller 128-sample blocks, so batch them to avoid hundreds of tiny
-    // WebSocket messages per second.
+    // 128-sample blocks, so batch them to avoid hundreds of tiny WS frames/sec.
     this.networkFrame = new Int16Array(Math.round(sampleRate * 0.02));
     this.networkFrameLength = 0;
     this.port.onmessage = (event) => {
       if (event.data?.type !== 'mute') return;
-      this.muted = event.data.muted === true;
+      const nextMuted = event.data.muted === true;
+      this.muted = nextMuted;
       this.speaking = false;
       this.attackFrames = 0;
       this.hangoverFrames = 0;
+      this.gain = 0;
       this.networkFrame = new Int16Array(Math.round(sampleRate * 0.02));
       this.networkFrameLength = 0;
-      if (!this.muted) this.noiseFloor = 0.008;
+      if (!nextMuted) {
+        // Ignore ~200 ms of click/tap transient right after unmuting and
+        // re-seed the noise floor so background hum does not immediately fire VAD.
+        this.unmuteBlankFrames = Math.ceil((sampleRate * 0.2) / 128);
+        this.noiseFloor = 0.012;
+      }
     };
   }
 
@@ -33,6 +41,7 @@ class SergeantPcmCaptureProcessor extends AudioWorkletProcessor {
     const channel = inputs[0]?.[0];
     if (!channel?.length) return true;
     if (this.muted) return true;
+
     const filtered = new Float32Array(channel.length);
     let energy = 0;
     for (let index = 0; index < channel.length; index += 1) {
@@ -45,38 +54,48 @@ class SergeantPcmCaptureProcessor extends AudioWorkletProcessor {
     }
 
     const rms = Math.sqrt(energy / channel.length);
-    const threshold = Math.max(0.006, Math.min(0.035, this.noiseFloor * 2.4));
+    if (this.unmuteBlankFrames > 0) {
+      this.unmuteBlankFrames -= 1;
+      this.noiseFloor = (this.noiseFloor * 0.9) + (Math.min(rms, 0.05) * 0.1);
+      return true;
+    }
+
+    // Adaptive noise gate: reject fans, keyboard clicks, and distant background chatter.
+    const threshold = Math.max(0.015, Math.min(0.06, this.noiseFloor * 2.8));
     const speechDetected = rms > threshold;
+    const attackRequired = Math.ceil((sampleRate * 0.12) / channel.length);
     if (speechDetected) {
       this.attackFrames += 1;
-      if (this.speaking || this.attackFrames >= Math.ceil((sampleRate * 0.08) / channel.length)) {
-        this.hangoverFrames = Math.ceil((sampleRate * 0.42) / channel.length);
+      if (this.speaking || this.attackFrames >= attackRequired) {
+        this.hangoverFrames = Math.ceil((sampleRate * 0.45) / channel.length);
       }
     } else if (this.hangoverFrames > 0) {
       this.attackFrames = 0;
       this.hangoverFrames -= 1;
     } else {
       this.attackFrames = 0;
-      this.noiseFloor = (this.noiseFloor * 0.985) + (Math.min(rms, 0.04) * 0.015);
+      this.noiseFloor = (this.noiseFloor * 0.99) + (Math.min(rms, 0.05) * 0.01);
     }
 
-    // Keep a little room tone instead of hard-zeroing frames. This preserves
-    // natural word endings while substantially reducing fans and keyboard hum.
-    const targetGain = speechDetected || this.hangoverFrames > 0 ? 1 : 0.12;
-    const speaking = this.speaking
+    const gateOpen = this.speaking
       ? speechDetected || this.hangoverFrames > 0
-      : this.attackFrames >= Math.ceil((sampleRate * 0.08) / channel.length);
-    if (speaking !== this.speaking) {
-      this.speaking = speaking;
-      this.port.postMessage({ type: speaking ? 'speech_start' : 'speech_end' });
+      : this.attackFrames >= attackRequired;
+    if (gateOpen !== this.speaking) {
+      this.speaking = gateOpen;
+      this.port.postMessage({ type: gateOpen ? 'speech_start' : 'speech_end' });
     }
-    const smoothing = targetGain > this.gain ? 0.38 : 0.08;
+
+    // Attenuate closed gate cleanly to true silence (0.0) with a smooth ramp so
+    // word endings stay natural while background noise never leaks to Deepgram.
+    const targetGain = gateOpen ? 1 : 0;
+    const smoothing = targetGain > this.gain ? 0.35 : 0.06;
     const pcm = new Int16Array(channel.length);
     for (let index = 0; index < filtered.length; index += 1) {
       this.gain += (targetGain - this.gain) * smoothing;
       const sample = Math.max(-1, Math.min(1, filtered[index] * this.gain));
       pcm[index] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
     }
+
     for (let index = 0; index < pcm.length; index += 1) {
       this.networkFrame[this.networkFrameLength] = pcm[index];
       this.networkFrameLength += 1;
