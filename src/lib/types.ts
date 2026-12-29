@@ -8,6 +8,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: number;
+  imageDataUrl?: string;
 }
 
 export interface ChatConversation {
@@ -134,6 +135,11 @@ export interface AiSettings {
   routineModel?: string | null;
   eqProvider?: AiProviderId | null;
   eqModel?: string | null;
+  adminHybridRoutingEnabled?: boolean;
+  adminRoutineProvider?: AiProviderId | null;
+  adminRoutineModel?: string | null;
+  adminEqProvider?: AiProviderId | null;
+  adminEqModel?: string | null;
   maxOutputTokens: number;
   temperature: number;
   topP: number;
@@ -169,6 +175,7 @@ export interface ProviderCredentialSummary {
 }
 
 export interface AdminAiSettingsPayload {
+  adminHybridAccess?: boolean;
   promptFields: Array<{key:string;label:string}>;
   promptHistory: Array<{revision:number;changed_at:string;changed_by:string|null;reason:string;snapshot:{masterPrompt:string;coachingRules:string;promptTemplates:Record<string,string>}}>;
   settings: AiSettings;

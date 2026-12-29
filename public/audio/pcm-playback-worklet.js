@@ -10,6 +10,7 @@ class SergeantPcmPlaybackProcessor extends AudioWorkletProcessor {
     this.phase = 0;
     this.sourceRate = 24000;
     this.running = false;
+    this.paused = false;
     this.ended = false;
     this.drainedSent = false;
     this.startedOnce = false;
@@ -27,6 +28,7 @@ class SergeantPcmPlaybackProcessor extends AudioWorkletProcessor {
     this.count = 0;
     this.phase = 0;
     this.running = false;
+    this.paused = false;
     this.ended = false;
     this.drainedSent = false;
     this.startedOnce = false;
@@ -38,6 +40,14 @@ class SergeantPcmPlaybackProcessor extends AudioWorkletProcessor {
   }
 
   handleMessage(message) {
+    if (message?.type === 'pause') {
+      this.paused = true;
+      return;
+    }
+    if (message?.type === 'resume') {
+      this.paused = false;
+      return;
+    }
     if (message?.type === 'reset') {
       this.resetState();
       return;
@@ -49,13 +59,28 @@ class SergeantPcmPlaybackProcessor extends AudioWorkletProcessor {
     }
     if (message?.type === 'audio' && message.buffer instanceof ArrayBuffer) {
       const pcm = new Int16Array(message.buffer);
+      // Providers can generate minutes of speech faster than real time.
+      // Grow before writing rather than dropping the beginning of the reply.
+      const required = this.count + pcm.length;
+      if (required > this.capacity) {
+        const maximum = this.sourceRate * 600;
+        if (required > maximum) {
+          this.resetState();
+          this.port.postMessage({ type: 'overflow' });
+          return;
+        }
+        const capacity = Math.min(maximum, Math.max(required, this.capacity * 2));
+        const ring = new Float32Array(capacity);
+        for (let i = 0; i < this.count; i += 1) {
+          ring[i] = this.ring[(this.readPos + i) % this.capacity];
+        }
+        this.ring = ring;
+        this.capacity = capacity;
+        this.readPos = 0;
+        this.writePos = this.count;
+      }
       const cap = this.capacity;
       for (let i = 0; i < pcm.length; i += 1) {
-        if (this.count >= cap) {
-          // Drop oldest sample if ring ever fills (>60s buffered)
-          this.readPos = (this.readPos + 1) % cap;
-          this.count -= 1;
-        }
         this.ring[this.writePos] = pcm[i] / 32768;
         this.writePos = (this.writePos + 1) % cap;
         this.count += 1;
@@ -72,6 +97,9 @@ class SergeantPcmPlaybackProcessor extends AudioWorkletProcessor {
     const output = outputs[0]?.[0];
     if (!output) return true;
     output.fill(0);
+    // Preserve the read cursor during barge-in confirmation. Never catch up
+    // by accelerating buffered speech after an echo candidate is rejected.
+    if (this.paused) return true;
 
     const targetSamples = Math.round(this.sourceRate * (this.bufferTargetMs / 1000));
     if (!this.running && (this.count >= targetSamples || (this.ended && this.count > 1))) {

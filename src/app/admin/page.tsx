@@ -198,6 +198,11 @@ export default function AdminPage() {
         routineModel: aiDraft.routineProvider ? (aiDraft.routineModel || routineAvailableModels[0] || null) : null,
         eqProvider: aiDraft.eqProvider || null,
         eqModel: aiDraft.eqProvider ? (aiDraft.eqModel || eqAvailableModels[0] || null) : null,
+        adminHybridRoutingEnabled: Boolean(aiDraft.adminHybridRoutingEnabled),
+        adminRoutineProvider: aiDraft.adminRoutineProvider || null,
+        adminRoutineModel: aiDraft.adminRoutineProvider ? (aiDraft.adminRoutineModel || routineAvailableModels[0] || null) : null,
+        adminEqProvider: aiDraft.adminEqProvider || null,
+        adminEqModel: aiDraft.adminEqProvider ? (aiDraft.adminEqModel || eqAvailableModels[0] || null) : null,
         maxOutputTokens: aiDraft.maxOutputTokens,
         temperature: aiDraft.temperature,
         topP: aiDraft.topP,
@@ -485,10 +490,14 @@ export default function AdminPage() {
                   <span className="command-scope-dot" aria-hidden="true" />
                   <span>
                     {modelScope === 'live'
-                      ? `Live Users scope — active for all regular users (${aiDraft.activeProvider}${aiDraft.preferredModel ? ` · ${aiDraft.preferredModel}` : ''}).`
-                      : aiDraft.adminActiveProvider
-                        ? `Admin Testing override active — only Admin accounts use ${aiDraft.adminActiveProvider}${aiDraft.adminPreferredModel ? ` · ${aiDraft.adminPreferredModel}` : ''}. Live Users stay untouched.`
-                        : `Mirroring Live Users (${aiDraft.activeProvider}${aiDraft.preferredModel ? ` · ${aiDraft.preferredModel}` : ''}). Pick a provider below to isolate Admin Testing.`}
+                      ? aiDraft.hybridRoutingEnabled
+                        ? `Live Users scope — Smart Hybrid Routing active (${aiDraft.routineModel || aiDraft.routineProvider || 'routine'} routine · ${aiDraft.eqModel || aiDraft.eqProvider || 'EQ'} emotional). Admin Testing stays independent.`
+                        : `Live Users scope — active for all regular users (${aiDraft.activeProvider}${aiDraft.preferredModel ? ` · ${aiDraft.preferredModel}` : ''}).`
+                      : aiDraft.adminHybridRoutingEnabled
+                        ? `Admin Testing scope — Smart Hybrid Routing active for Admin accounts only (${aiDraft.adminRoutineModel || aiDraft.routineModel || 'routine'} routine · ${aiDraft.adminEqModel || aiDraft.eqModel || 'EQ'} emotional). Live Users stay untouched.`
+                        : aiDraft.adminActiveProvider
+                          ? `Admin Testing override active — only Admin accounts use ${aiDraft.adminActiveProvider}${aiDraft.adminPreferredModel ? ` · ${aiDraft.adminPreferredModel}` : ''}. Live Users stay untouched.`
+                          : `Mirroring Live Users (${aiDraft.activeProvider}${aiDraft.preferredModel ? ` · ${aiDraft.preferredModel}` : ''}). Pick a provider or enable Admin Smart Hybrid Routing below.`}
                   </span>
                 </div>
 
@@ -608,28 +617,63 @@ export default function AdminPage() {
                   </div>
                 )}
 
-                {/* Smart Hybrid Routing — Figma separate routing block with 38x22 switch & 70/30 bar */}
+                {/* Smart Hybrid Routing — Independent per scope (Live Users vs Admin Testing) */}
+                {(() => {
+                  const isAdminScope = modelScope === 'admin';
+                  const scopeHybridEnabled = isAdminScope
+                    ? Boolean(aiDraft.adminHybridRoutingEnabled)
+                    : Boolean(aiDraft.hybridRoutingEnabled);
+                  const scopeRoutineProvider = isAdminScope
+                    ? (aiDraft.adminRoutineProvider || '')
+                    : (aiDraft.routineProvider || '');
+                  const scopeRoutineModel = isAdminScope
+                    ? (aiDraft.adminRoutineModel || '')
+                    : (aiDraft.routineModel || '');
+                  const scopeEqProvider = isAdminScope
+                    ? (aiDraft.adminEqProvider || '')
+                    : (aiDraft.eqProvider || '');
+                  const scopeEqModel = isAdminScope
+                    ? (aiDraft.adminEqModel || '')
+                    : (aiDraft.eqModel || '');
+
+                  return (
                 <div className="command-routing-panel">
                   <div className="command-routing-head">
                     <div>
-                      <h3>Smart Hybrid Routing</h3>
+                      <h3>Smart Hybrid Routing — {isAdminScope ? 'Admin Testing' : 'Live Users'}</h3>
                       <p>
-                        Routes routine check-ins/logs to a fast model and automatically escalates emotional or complex turns (sticky for 2–3 turns) to your flagship EQ model.
+                        {isAdminScope
+                          ? 'Applies to Admin accounts only. Turning this on or off never affects Live Users.'
+                          : 'Applies to Live Users only. Routes routine check-ins to a fast model and escalates emotional turns to your flagship EQ model.'}
                       </p>
                     </div>
                     <label className="command-switch-wrap">
                       <input
                         type="checkbox"
                         className="command-switch-input"
-                        checked={Boolean(aiDraft.hybridRoutingEnabled)}
-                        onChange={(e) => setAiDraft({ ...aiDraft, hybridRoutingEnabled: e.target.checked })}
+                        checked={scopeHybridEnabled}
+                        onChange={(e) => {
+                          const enabled = e.target.checked;
+                          if (isAdminScope) {
+                            setAiDraft({
+                              ...aiDraft,
+                              adminHybridRoutingEnabled: enabled,
+                              adminRoutineProvider: aiDraft.adminRoutineProvider ?? aiDraft.routineProvider ?? null,
+                              adminRoutineModel: aiDraft.adminRoutineModel ?? aiDraft.routineModel ?? null,
+                              adminEqProvider: aiDraft.adminEqProvider ?? aiDraft.eqProvider ?? null,
+                              adminEqModel: aiDraft.adminEqModel ?? aiDraft.eqModel ?? null,
+                            });
+                          } else {
+                            setAiDraft({ ...aiDraft, hybridRoutingEnabled: enabled });
+                          }
+                        }}
                       />
                       <span className="command-switch-track" aria-hidden="true" />
-                      <span className="command-switch-label">{aiDraft.hybridRoutingEnabled ? 'Enabled' : 'Disabled'}</span>
+                      <span className="command-switch-label">{scopeHybridEnabled ? 'Enabled' : 'Disabled'}</span>
                     </label>
                   </div>
 
-                  {aiDraft.hybridRoutingEnabled && (
+                  {scopeHybridEnabled && (
                     <div className="command-routing-bar-wrap" aria-label="Target 70/30 routing split">
                       <div className="command-routing-bar-legend">
                         <span><i style={{ background: '#1B4965' }} /> Routine · 70%</span>
@@ -642,35 +686,43 @@ export default function AdminPage() {
                     </div>
                   )}
 
-                  {aiDraft.hybridRoutingEnabled && aiDraft.adminActiveProvider && (
-                    <div className="command-routing-warn">
-                      <strong>Admin Testing Override is active ({aiDraft.adminPreferredModel || aiDraft.adminActiveProvider}):</strong>{' '}
-                      Admin accounts currently bypass Smart Hybrid Routing and use the Admin Sandbox model above. To test Smart Hybrid Routing on your admin account (and avoid extra Sandbox costs), switch to <em>Admin Testing</em> above, select <em>Same as Live Users</em>, and click Save.
-                    </div>
-                  )}
-                  {aiDraft.hybridRoutingEnabled && (
+                  {scopeHybridEnabled && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       <div className="provider-control-grid">
                         <label>
                           Routine turns (~70%) provider
                           <select
-                            value={aiDraft.routineProvider || ''}
+                            value={scopeRoutineProvider}
                             onChange={(event) => {
                               const raw = event.target.value;
                               if (!raw) {
-                                setAiDraft({ ...aiDraft, routineProvider: null, routineModel: null });
+                                setAiDraft(isAdminScope
+                                  ? { ...aiDraft, adminRoutineProvider: null, adminRoutineModel: null }
+                                  : { ...aiDraft, routineProvider: null, routineModel: null });
                                 setRoutineAvailableModels([]);
                                 return;
                               }
                               const provider = raw as AiProviderId;
-                              setAiDraft({ ...aiDraft, routineProvider: provider, routineModel: '' });
+                              setAiDraft(isAdminScope
+                                ? { ...aiDraft, adminRoutineProvider: provider, adminRoutineModel: '' }
+                                : { ...aiDraft, routineProvider: provider, routineModel: '' });
                               setRoutineAvailableModels([]);
                               if (aiSettingsPayload.credentials.some((c) => c.provider === provider)) {
                                 void fetchProviderModels(provider)
                                   .then((models) => {
                                     setRoutineAvailableModels(models);
                                     if (models[0]) {
-                                      setAiDraft((prev) => prev && prev.routineProvider === provider && !prev.routineModel ? { ...prev, routineModel: models[0] } : prev);
+                                      setAiDraft((prev) => {
+                                        if (!prev) return prev;
+                                        if (isAdminScope) {
+                                          return prev.adminRoutineProvider === provider && !prev.adminRoutineModel
+                                            ? { ...prev, adminRoutineModel: models[0] }
+                                            : prev;
+                                        }
+                                        return prev.routineProvider === provider && !prev.routineModel
+                                          ? { ...prev, routineModel: models[0] }
+                                          : prev;
+                                      });
                                     }
                                   })
                                   .catch(() => setRoutineAvailableModels([]));
@@ -686,13 +738,15 @@ export default function AdminPage() {
                         <label>
                           Routine turns model (e.g. Haiku / Flash)
                           <select
-                            value={aiDraft.routineModel || ''}
-                            onChange={(event) => setAiDraft({ ...aiDraft, routineModel: event.target.value })}
+                            value={scopeRoutineModel}
+                            onChange={(event) => setAiDraft(isAdminScope
+                              ? { ...aiDraft, adminRoutineModel: event.target.value }
+                              : { ...aiDraft, routineModel: event.target.value })}
                           >
-                            {!routineAvailableModels.includes(aiDraft.routineModel || '') && aiDraft.routineModel && (
-                              <option value={aiDraft.routineModel}>{aiDraft.routineModel} (current)</option>
+                            {!routineAvailableModels.includes(scopeRoutineModel) && scopeRoutineModel && (
+                              <option value={scopeRoutineModel}>{scopeRoutineModel} (current)</option>
                             )}
-                            {!aiDraft.routineModel && <option value="">Choose routine model</option>}
+                            {!scopeRoutineModel && <option value="">Choose routine model</option>}
                             {routineAvailableModels.map((m) => (
                               <option key={m} value={m}>{m}</option>
                             ))}
@@ -703,23 +757,37 @@ export default function AdminPage() {
                         <label>
                           Emotional / EQ turns (~30%) provider
                           <select
-                            value={aiDraft.eqProvider || ''}
+                            value={scopeEqProvider}
                             onChange={(event) => {
                               const raw = event.target.value;
                               if (!raw) {
-                                setAiDraft({ ...aiDraft, eqProvider: null, eqModel: null });
+                                setAiDraft(isAdminScope
+                                  ? { ...aiDraft, adminEqProvider: null, adminEqModel: null }
+                                  : { ...aiDraft, eqProvider: null, eqModel: null });
                                 setEqAvailableModels([]);
                                 return;
                               }
                               const provider = raw as AiProviderId;
-                              setAiDraft({ ...aiDraft, eqProvider: provider, eqModel: '' });
+                              setAiDraft(isAdminScope
+                                ? { ...aiDraft, adminEqProvider: provider, adminEqModel: '' }
+                                : { ...aiDraft, eqProvider: provider, eqModel: '' });
                               setEqAvailableModels([]);
                               if (aiSettingsPayload.credentials.some((c) => c.provider === provider)) {
                                 void fetchProviderModels(provider)
                                   .then((models) => {
                                     setEqAvailableModels(models);
                                     if (models[0]) {
-                                      setAiDraft((prev) => prev && prev.eqProvider === provider && !prev.eqModel ? { ...prev, eqModel: models[0] } : prev);
+                                      setAiDraft((prev) => {
+                                        if (!prev) return prev;
+                                        if (isAdminScope) {
+                                          return prev.adminEqProvider === provider && !prev.adminEqModel
+                                            ? { ...prev, adminEqModel: models[0] }
+                                            : prev;
+                                        }
+                                        return prev.eqProvider === provider && !prev.eqModel
+                                          ? { ...prev, eqModel: models[0] }
+                                          : prev;
+                                      });
                                     }
                                   })
                                   .catch(() => setEqAvailableModels([]));
@@ -733,15 +801,17 @@ export default function AdminPage() {
                           </select>
                         </label>
                         <label>
-                          Emotional / EQ model (e.g. Sonnet)
+                          Emotional / EQ model (e.g. Sonnet / Opus)
                           <select
-                            value={aiDraft.eqModel || ''}
-                            onChange={(event) => setAiDraft({ ...aiDraft, eqModel: event.target.value })}
+                            value={scopeEqModel}
+                            onChange={(event) => setAiDraft(isAdminScope
+                              ? { ...aiDraft, adminEqModel: event.target.value }
+                              : { ...aiDraft, eqModel: event.target.value })}
                           >
-                            {!eqAvailableModels.includes(aiDraft.eqModel || '') && aiDraft.eqModel && (
-                              <option value={aiDraft.eqModel}>{aiDraft.eqModel} (current)</option>
+                            {!eqAvailableModels.includes(scopeEqModel) && scopeEqModel && (
+                              <option value={scopeEqModel}>{scopeEqModel} (current)</option>
                             )}
-                            {!aiDraft.eqModel && <option value="">Choose EQ model</option>}
+                            {!scopeEqModel && <option value="">Choose EQ model</option>}
                             {eqAvailableModels.map((m) => (
                               <option key={m} value={m}>{m}</option>
                             ))}
@@ -751,6 +821,8 @@ export default function AdminPage() {
                     </div>
                   )}
                 </div>
+                  );
+                })()}
 
                 <details className="command-provider-info"><summary>Provider details</summary>
                   {(() => {

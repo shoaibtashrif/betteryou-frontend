@@ -43,6 +43,21 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
   const mutedRef = useRef(false);
   const boundConversationRef = useRef<string | null>(null);
   const mountedRef = useRef(true);
+  const candidateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const resumePlayback = useCallback(() => {
+    if (candidateTimerRef.current) clearTimeout(candidateTimerRef.current);
+    candidateTimerRef.current = null;
+    playbackNodeRef.current?.port.postMessage({ type: 'resume' });
+  }, []);
+
+  const pausePlaybackCandidate = useCallback(() => {
+    if (!activeAudioTurnRef.current) return;
+    playbackNodeRef.current?.port.postMessage({ type: 'pause' });
+    if (candidateTimerRef.current) clearTimeout(candidateTimerRef.current);
+    // Resume if STT never confirms or rejects a noise candidate.
+    candidateTimerRef.current = setTimeout(resumePlayback, 1500);
+  }, [resumePlayback]);
 
   const removeAssistantDraft = useCallback((turnId?: string) => {
     const draft = assistantDraftRef.current;
@@ -52,6 +67,8 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
   }, [dispatch]);
 
   const stopPlayback = useCallback(() => {
+    if (candidateTimerRef.current) clearTimeout(candidateTimerRef.current);
+    candidateTimerRef.current = null;
     playbackNodeRef.current?.port.postMessage({ type: 'reset' });
     activeAudioTurnRef.current = null;
   }, []);
@@ -166,6 +183,10 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
     if (type === 'listening.ready') {
       setError('');
       setStatus('listening');
+    } else if (type === 'speech.candidate') {
+      pausePlaybackCandidate();
+    } else if (type === 'speech.candidate.rejected') {
+      resumePlayback();
     } else if (type === 'speech.started') {
       setPartialTranscript('Listening…');
     } else if (type === 'listening.timeout') {
@@ -247,7 +268,7 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
         socketRef.current?.close(1011, 'Voice provider unavailable');
       }
     }
-  }, [dispatch, finishPlaybackWhenDrained, removeAssistantDraft, scheduleAudio, stopPlayback]);
+  }, [dispatch, finishPlaybackWhenDrained, removeAssistantDraft, scheduleAudio, stopPlayback, pausePlaybackCandidate, resumePlayback]);
 
   const startCall = useCallback(async (scheduleId?: string) => {
     if (!conversationId || socketRef.current) return;
@@ -279,7 +300,7 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
       audioContextRef.current = context;
       await Promise.all([
         context.audioWorklet.addModule('/audio/pcm-capture-worklet.js?v=4'),
-        context.audioWorklet.addModule('/audio/pcm-playback-worklet.js?v=4'),
+        context.audioWorklet.addModule('/audio/pcm-playback-worklet.js?v=5'),
       ]);
       await context.resume();
 
@@ -302,6 +323,11 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
         maxBufferMs?: number;
       }>) => {
         const socket = socketRef.current;
+        if (event.data?.type === 'overflow') {
+          stopCall();
+          setError('The voice response exceeded the playback limit. Please start a new call.');
+          return;
+        }
         if (event.data?.type === 'underrun' || event.data?.type === 'rebuffered') {
           if (socket?.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({
@@ -354,6 +380,7 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
         if (event.data instanceof ArrayBuffer) {
           socket.send(event.data);
         } else if (event.data?.type === 'speech_start' || event.data?.type === 'speech_end') {
+          if (event.data.type === 'speech_start') pausePlaybackCandidate();
           socket.send(JSON.stringify({ type: `client.${event.data.type}` }));
         }
       };
@@ -379,7 +406,7 @@ export function useVoiceCall({ conversationId }: UseVoiceCallOptions) {
       setError(caught instanceof Error ? caught.message : 'Unable to start the call');
       setStatus('error');
     }
-  }, [conversationId, handleServerMessage, refreshChatConversations, resetLocalCall]);
+  }, [conversationId, handleServerMessage, refreshChatConversations, resetLocalCall, pausePlaybackCandidate, stopCall]);
 
   const toggleMute = useCallback(() => {
     const next = !mutedRef.current;

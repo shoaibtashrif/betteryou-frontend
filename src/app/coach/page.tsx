@@ -61,7 +61,10 @@ export default function CoachPage() {
     setIsStreaming(false);
   }, [activeConversationId]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const [pendingImage, setPendingImage] = useState<{ dataUrl: string; name: string } | null>(null);
+  const [imageError, setImageError] = useState('');
   const canadianTimeZone = resolveCanadianTimeZone(state.profile.timezone);
   const [greeting, setGreeting] = useState('');
   const [upgradePrompt, setUpgradePrompt] = useState<{ kind: 'messages' | 'voice'; title: string; message: string } | null>(null);
@@ -127,8 +130,31 @@ export default function CoachPage() {
     event.target.style.height = `${Math.min(event.target.scrollHeight, 52)}px`;
   };
 
-  const sendMessage = async (content: string, preserveDraft = false) => {
-    if (!content.trim() || voice.active) return;
+  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setImageError('');
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
+      setImageError('Please select a JPEG, PNG, WebP, or GIF image.');
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      setImageError('Image is too large (max 12 MB).');
+      return;
+    }
+    try {
+      const dataUrl = await prepareImageDataUrl(file);
+      setPendingImage({ dataUrl, name: file.name });
+      inputRef.current?.focus();
+    } catch {
+      setImageError('Could not read that image. Try another file.');
+    }
+  };
+
+  const sendMessage = async (content: string, preserveDraft = false, imageDataUrl?: string) => {
+    const trimmed = content.trim();
+    if ((!trimmed && !imageDataUrl) || voice.active) return;
     let conversationId = activeConversationId;
     if (!conversationId) {
       try {
@@ -145,11 +171,17 @@ export default function CoachPage() {
     const controller = new AbortController();
     activeRequest.current = controller;
     const userMessage: ChatMessage = {
-      id: generateId(), role: 'user', content: content.trim(), timestamp: getTimestamp(),
+      id: generateId(),
+      role: 'user',
+      content: trimmed || 'Shared an image.',
+      timestamp: getTimestamp(),
+      ...(imageDataUrl ? { imageDataUrl } : {}),
     };
     dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
     dispatch({ type: 'INCREMENT_MESSAGES' });
-    if(!preserveDraft)setInput('');
+    if (!preserveDraft) setInput('');
+    setPendingImage(null);
+    setImageError('');
     if (inputRef.current) inputRef.current.style.height = 'auto';
 
     const assistantMessage: ChatMessage = {
@@ -172,7 +204,11 @@ export default function CoachPage() {
         headers: { 'Content-Type': 'application/json', ...getAuthorizationHeaders() },
         signal: controller.signal,
         body: JSON.stringify({
-          replaceActive: true, message: userMessage, assistantMessageId: assistantMessage.id, conversationId,
+          replaceActive: true,
+          message: { id: userMessage.id, content: trimmed, timestamp: userMessage.timestamp },
+          ...(imageDataUrl ? { image: { dataUrl: imageDataUrl } } : {}),
+          assistantMessageId: assistantMessage.id,
+          conversationId,
         }),
       });
       if (!response.ok) {
@@ -237,8 +273,8 @@ export default function CoachPage() {
   };
 
   const sendCurrentInput = () => {
-    if (!input.trim() || voice.active) return;
-    void sendMessage(input);
+    if ((!input.trim() && !pendingImage) || voice.active) return;
+    void sendMessage(input, false, pendingImage?.dataUrl);
   };
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -406,10 +442,20 @@ export default function CoachPage() {
                       <Image src="/images/figma/coach-avatar.png" alt="Sergeant" width={48} height={48} className="chat-message-avatar" />
                     )}
                     <div>
-                      <div className={message.content ? "chat-message-bubble" : "chat-thinking"}>
-                        {message.content ? (message.role === "assistant" ? <ChatMarkdown>{message.content}</ChatMarkdown> : message.content) : <TypingIndicator />}
+                      <div className={message.content || message.imageDataUrl ? "chat-message-bubble" : "chat-thinking"}>
+                        {message.imageDataUrl && (
+                          <a href={message.imageDataUrl} target="_blank" rel="noreferrer" style={{ display: 'block', marginBottom: message.content ? 8 : 0 }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={message.imageDataUrl}
+                              alt="Uploaded attachment"
+                              style={{ maxWidth: 240, maxHeight: 240, borderRadius: 10, display: 'block', objectFit: 'cover' }}
+                            />
+                          </a>
+                        )}
+                        {message.content ? (message.role === "assistant" ? <ChatMarkdown>{message.content}</ChatMarkdown> : message.content) : (!message.imageDataUrl && <TypingIndicator />)}
                       </div>
-                      {message.content && <div className="chat-message-time">{formatCanadianTime(message.timestamp, canadianTimeZone)}</div>}
+                      {(message.content || message.imageDataUrl) && <div className="chat-message-time">{formatCanadianTime(message.timestamp, canadianTimeZone)}</div>}
                     </div>
                   </div>
                 ))}
@@ -430,14 +476,54 @@ export default function CoachPage() {
 
           <div className="chat-input-container">
             {showScrollDown && <button type="button" className="chat-scroll-latest" aria-label="Scroll to latest message" onClick={()=>{ isNearBottomRef.current = true; scrollToBottom('smooth'); }}>↓</button>}
+            {imageError && (
+              <div style={{ color: '#e11d48', fontSize: 12, marginBottom: 6, paddingLeft: 12 }}>{imageError}</div>
+            )}
+            {pendingImage && (
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 8, marginLeft: 8, padding: '6px 10px', borderRadius: 12, background: 'var(--color-surface-card, rgba(255,255,255,0.08))', border: '1px solid var(--color-border, rgba(148,163,184,0.28))' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={pendingImage.dataUrl} alt={pendingImage.name} style={{ width: 44, height: 44, borderRadius: 8, objectFit: 'cover' }} />
+                <span style={{ fontSize: 12, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pendingImage.name}</span>
+                <button
+                  type="button"
+                  aria-label="Remove image"
+                  onClick={() => setPendingImage(null)}
+                  style={{ border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', fontSize: 16, lineHeight: 1, padding: '2px 4px' }}
+                >
+                  ×
+                </button>
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="chat-input-wrapper">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={handleImageSelect}
+                style={{ display: 'none' }}
+              />
+              <button
+                type="button"
+                className="chat-input-btn"
+                title="Attach an image"
+                aria-label="Attach an image"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={voice.active}
+                style={{ flexShrink: 0 }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" ry="3" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+              </button>
               <textarea
                 ref={inputRef}
                 className="chat-input"
                 value={input}
                 onChange={handleInputChange}
                 onKeyDown={handleKeyDown}
-                placeholder="Message your coach..."
+                placeholder={pendingImage ? 'Add a note about this image (optional)...' : 'Message your coach...'}
                 rows={1}
                 disabled={voice.active}
               />
@@ -451,7 +537,7 @@ export default function CoachPage() {
                 >
                   <UiIcon name="mic" />
                 </button>
-                <button type="submit" className="chat-send-btn" disabled={!input.trim() || voice.active} title={isStreaming ? 'Send and restart response' : 'Send message'}>
+                <button type="submit" className="chat-send-btn" disabled={(!input.trim() && !pendingImage) || voice.active} title={isStreaming ? 'Send and restart response' : 'Send message'}>
                   <UiIcon name="send" />
                 </button>
               </div>
@@ -508,4 +594,35 @@ function UiIcon({ name }: { name: string }) {
   if (name === 'phone') return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="M5.3 3.8 8 3l2 5-2.1 1.4a15 15 0 0 0 6.7 6.7L16 14l5 2-.8 2.7a3 3 0 0 1-3.2 2.1A16.2 16.2 0 0 1 3.2 7a3 3 0 0 1 2.1-3.2Z" /></svg>;
   if (name === 'mic') return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" /></svg>;
   return <svg viewBox="0 0 24 24" aria-hidden="true" {...common}><path d="m21 3-7.5 18-3.3-7.2L3 10.5 21 3Z" /><path d="m10.2 13.8 4.3-4.3" /></svg>;
+}
+
+function prepareImageDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read_failed'));
+    reader.onload = () => {
+      const rawUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (!rawUrl) return reject(new Error('empty_result'));
+      if (file.type === 'image/gif' || file.size <= 900 * 1024) {
+        return resolve(rawUrl);
+      }
+      const img = new window.Image();
+      img.onerror = () => resolve(rawUrl);
+      img.onload = () => {
+        const maxDim = 1400;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(rawUrl);
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.84));
+      };
+      img.src = rawUrl;
+    };
+    reader.readAsDataURL(file);
+  });
 }
