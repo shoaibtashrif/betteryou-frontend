@@ -1,314 +1,58 @@
 'use client';
-
-import { useState } from 'react';
-import { useAppContext } from '@/context/AppContext';
-import { getToday } from '@/lib/storage';
-import { DayStatus } from '@/lib/types';
+import {useState} from 'react';
+import Link from 'next/link';
+import {useAppContext} from '@/context/AppContext';
+import {getToday} from '@/lib/storage';
+import {addDays, dateKey, weekDays, monthDays} from '@/lib/calendarDates';
+import type {DayStatus} from '@/lib/types';
+import V4Dialog from '@/components/V4Dialog';
 import V3TopUtility from '@/components/V3TopUtility';
 
-const GOAL_COLORS = [
-  '#22C55E', '#4A9BE0', '#F05A3C', '#8B5CF6', '#F59E0B', '#14B8A6', '#EC4899', '#0D1B2A',
-];
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function buildRangeDates(anchorDate: string, count: number): string[] {
-  const end = new Date(anchorDate + 'T00:00:00');
-  const dates: string[] = [];
-  for (let i = count - 1; i >= 0; i--) {
-    const d = new Date(end);
-    d.setDate(end.getDate() - i);
-    dates.push(d.toISOString().split('T')[0]);
-  }
-  return dates;
-}
-
-function formatShortDate(dateStr: string) {
-  const d = new Date(dateStr + 'T00:00:00');
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
-}
-
+const ICONS = {target:'◎',book:'▤',fitness:'◇',sun:'☀',moon:'☾',heart:'♡'};
+const COLORS = ['#2fb36b','#2A9DBF','#F05A3C','#8B5CF6','#F59E0B'];
 export default function TrackerPage() {
-  const { state, dispatch } = useAppContext();
-  const [anchorDate, setAnchorDate] = useState(getToday());
-  const [rangeMode, setRangeMode] = useState<'week' | 'month'>('month'); // month shows 21-day pill bar matching V3 Figma
-  const [showAddGoal, setShowAddGoal] = useState(false);
-  const [showReview, setShowReview] = useState(false);
-  const [newGoalName, setNewGoalName] = useState('');
-  const [newGoalColor, setNewGoalColor] = useState(GOAL_COLORS[0]);
-
-  const today = getToday();
-  const dayCount = rangeMode === 'week' ? 7 : 21;
-  const rangeDates = buildRangeDates(anchorDate, dayCount);
-
-  const shiftRange = (direction: number) => {
-    const d = new Date(anchorDate + 'T00:00:00');
-    d.setDate(d.getDate() + (rangeMode === 'week' ? 7 : 14) * direction);
-    setAnchorDate(d.toISOString().split('T')[0]);
-  };
-
-  const handleAddGoal = () => {
-    if (!newGoalName.trim()) return;
-    dispatch({ type: 'ADD_GOAL', payload: { name: newGoalName.trim(), color: newGoalColor } });
-    setNewGoalName('');
-    setNewGoalColor(GOAL_COLORS[(state.goals.length + 1) % GOAL_COLORS.length]);
-    setShowAddGoal(false);
-  };
-
-  const getEntryStatus = (goalId: string, date: string): DayStatus =>
-    state.goalEntries.find((e) => e.goalId === goalId && e.date === date)?.status || 'none';
-
-  const cycleStatus = (goalId: string, date: string) => {
-    const current = getEntryStatus(goalId, date);
-    const next: DayStatus =
-      current === 'none' ? 'yes' : current === 'yes' ? 'no' : current === 'no' ? 'skip' : 'none';
-    dispatch({ type: 'SET_GOAL_STATUS', payload: { goalId, date, status: next } });
-  };
-
-  const computeStats = (goalId: string, dates: string[]) => {
-    const done = dates.filter((d) => getEntryStatus(goalId, d) === 'yes').length;
-    const missed = dates.filter((d) => getEntryStatus(goalId, d) === 'no').length;
-    const pct = dates.length > 0 ? Math.round((done / dates.length) * 100) : 0;
-    return { done, missed, pct };
-  };
-
-  const week7 = buildRangeDates(today, 7);
-  const totalPossible7 = state.goals.length * 7;
-  const totalDone7 = state.goals.reduce(
-    (sum, g) => sum + week7.filter((d) => getEntryStatus(g.id, d) === 'yes').length,
-    0
-  );
-  const weeklyPct = totalPossible7 > 0 ? Math.round((totalDone7 / totalPossible7) * 100) : 0;
-
-  return (
-    <div className="v3-page-shell">
-      {/* Header */}
-      <header className="v3-page-header">
-        <div className="v3-page-title-group">
-          <h1>Habit Tracker</h1>
-          <p>Build the habits. Become the standard.</p>
-        </div>
-        <div className="v3-page-header-right">
-          <button type="button" className="v3-pill-btn" onClick={() => setShowReview(true)}>
-            Weekly review ↗
-          </button>
-          <button type="button" className="v3-pill-btn v3-pill-btn-navy" onClick={() => setShowAddGoal(true)}>
-            New Habit +
-          </button>
-          <V3TopUtility />
-        </div>
-      </header>
-
-      {/* Main V3 Tracker Card */}
-      <section className="v3-tracker-card">
-        <div className="v3-tracker-toolbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <div className="v3-segmented" role="tablist" aria-label="Tracker range">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={rangeMode === 'week'}
-                className={rangeMode === 'week' ? 'is-active' : ''}
-                onClick={() => setRangeMode('week')}
-              >
-                Week
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={rangeMode === 'month'}
-                className={rangeMode === 'month' ? 'is-active' : ''}
-                onClick={() => setRangeMode('month')}
-              >
-                21 Days
-              </button>
-            </div>
-
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <button type="button" className="v3-icon-btn-sm" aria-label="Previous range" onClick={() => shiftRange(-1)}>
-                ‹
-              </button>
-              <span className="v3-mono-label">
-                {formatShortDate(rangeDates[0])} – {formatShortDate(rangeDates[rangeDates.length - 1])}
-              </span>
-              <button type="button" className="v3-icon-btn-sm" aria-label="Next range" onClick={() => shiftRange(1)}>
-                ›
-              </button>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: '0.78rem', color: 'var(--color-text-secondary)' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <i style={{ width: 10, height: 10, borderRadius: 3, background: '#22C55E', display: 'inline-block' }} /> Done
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <i style={{ width: 10, height: 10, borderRadius: 3, background: '#EF4444', display: 'inline-block' }} /> Missed
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <i style={{ width: 10, height: 10, borderRadius: 3, background: '#EAE7E1', display: 'inline-block' }} /> Upcoming
-            </span>
-          </div>
-        </div>
-
-        {state.goals.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '48px 16px' }}>
-            <h2 style={{ fontSize: '1.15rem', marginBottom: 6 }}>No habits yet</h2>
-            <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.88rem', marginBottom: 18 }}>
-              Start tracking what matters. Add your first habit to build momentum.
-            </p>
-            <button type="button" className="v3-pill-btn v3-pill-btn-navy" onClick={() => setShowAddGoal(true)}>
-              + Add habit
-            </button>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {state.goals.map((goal) => {
-              const stats = computeStats(goal.id, rangeDates);
-              return (
-                <div key={goal.id} className="v3-habit-row">
-                  <div className="v3-habit-meta">
-                    <span className="v3-habit-badge" style={{ background: goal.color }}>
-                      {goal.name.slice(0, 1).toUpperCase()}
-                    </span>
-                    <div style={{ minWidth: 0 }}>
-                      <strong>{goal.name}</strong>
-                      <small>
-                        {stats.done}/{dayCount} days · {stats.pct}%
-                      </small>
-                    </div>
-                  </div>
-
-                  <div
-                    className="v3-pill-bar"
-                    style={{ gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }}
-                  >
-                    {rangeDates.map((date) => {
-                      const status = getEntryStatus(goal.id, date);
-                      const d = new Date(date + 'T00:00:00');
-                      const isToday = date === today;
-                      return (
-                        <button
-                          key={date}
-                          type="button"
-                          className={`v3-day-pill${status === 'yes' ? ' is-yes' : status === 'no' ? ' is-no' : status === 'skip' ? ' is-skip' : ''}${isToday ? ' is-today' : ''}`}
-                          onClick={() => cycleStatus(goal.id, date)}
-                          title={`${formatShortDate(date)} — click to mark Done / Missed / Rest`}
-                          aria-label={`${goal.name} on ${date}: ${status}`}
-                        >
-                          {rangeMode === 'week' ? d.getDate() : status === 'yes' ? '✓' : status === 'no' ? '×' : ''}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span className="v3-metric-pill">{stats.pct}%</span>
-                    <button
-                      type="button"
-                      className="v3-task-del"
-                      title="Remove habit"
-                      aria-label={`Remove ${goal.name}`}
-                      onClick={() => dispatch({ type: 'REMOVE_GOAL', payload: goal.id })}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-
-            <button type="button" className="v3-dashed-add-card" onClick={() => setShowAddGoal(true)}>
-              + Add habit
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* Add Habit Modal */}
-      {showAddGoal && (
-        <div className="modal-overlay" onClick={() => setShowAddGoal(false)}>
-          <div className="tracker-add-modal" onClick={(e) => e.stopPropagation()} style={{ borderRadius: 20 }}>
-            <h3 style={{ marginBottom: 14 }}>New Habit</h3>
-            <div className="v3-field-group" style={{ marginBottom: 14 }}>
-              <label htmlFor="v3-habit-name">Habit name</label>
-              <input
-                id="v3-habit-name"
-                className="v3-field-input"
-                type="text"
-                placeholder="e.g. Exercise, Read 20 min, Meditate"
-                value={newGoalName}
-                onChange={(e) => setNewGoalName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleAddGoal();
-                }}
-                autoFocus
-              />
-            </div>
-            <div className="v3-field-group" style={{ marginBottom: 18 }}>
-              <label>Color badge</label>
-              <div className="tracker-color-picker">
-                {GOAL_COLORS.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    className={`tracker-color-swatch${newGoalColor === color ? ' selected' : ''}`}
-                    style={{ background: color }}
-                    onClick={() => setNewGoalColor(color)}
-                    aria-label={`Select color ${color}`}
-                  />
-                ))}
-              </div>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <button type="button" className="v3-pill-btn" onClick={() => setShowAddGoal(false)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="v3-pill-btn v3-pill-btn-navy"
-                onClick={handleAddGoal}
-                disabled={!newGoalName.trim()}
-              >
-                Add Habit
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Weekly Review Modal */}
-      {showReview && (
-        <div className="modal-overlay" onClick={() => setShowReview(false)}>
-          <div className="tracker-add-modal" onClick={(e) => e.stopPropagation()} style={{ borderRadius: 20, maxWidth: 480 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <h3 style={{ margin: 0 }}>Weekly Review</h3>
-              <span className="v3-metric-pill">{weeklyPct}% overall</span>
-            </div>
-            <p style={{ fontSize: '0.86rem', color: 'var(--color-text-secondary)', marginBottom: 16 }}>
-              Last 7 days ({formatShortDate(week7[0])} – {formatShortDate(week7[6])}): {totalDone7} of {totalPossible7} habit check-ins completed.
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
-              {state.goals.map((g) => {
-                const st = computeStats(g.id, week7);
-                return (
-                  <div key={g.id} className="v3-task-row" style={{ marginBottom: 0 }}>
-                    <span className="v3-habit-badge" style={{ width: 28, height: 28, borderRadius: 8, background: g.color, fontSize: '0.75rem' }}>
-                      {g.name.slice(0, 1).toUpperCase()}
-                    </span>
-                    <span className="v3-task-text">{g.name}</span>
-                    <span className="v3-mono-label">{st.done}/7 ({st.pct}%)</span>
-                  </div>
-                );
-              })}
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button type="button" className="v3-pill-btn v3-pill-btn-navy" onClick={() => setShowReview(false)}>
-                Done
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  const {state,dispatch}=useAppContext();
+  const [date,setDate]=useState(getToday());
+  const [view,setView]=useState<'week'|'month'>('week');
+  const [review,setReview]=useState(false);
+  const [adding,setAdding]=useState(false);
+  const [name,setName]=useState('');
+  const [icon,setIcon]=useState<keyof typeof ICONS>('target');
+  const [color,setColor]=useState(COLORS[0]);
+  const [time,setTime]=useState('');
+  const [checkIn,setCheckIn]=useState(false);
+  const dates=view==='week'?weekDays(date):monthDays(date);
+  const reviewDates=weekDays(date);
+  const status=(id:string,day:string):DayStatus=>state.goalEntries.find(entry=>entry.goalId===id&&entry.date===day)?.status||'none';
+  const cycle=(id:string,day:string)=>{const next:Record<DayStatus,DayStatus>={none:'yes',yes:'no',no:'skip',skip:'none'};dispatch({type:'SET_GOAL_STATUS',payload:{goalId:id,date:day,status:next[status(id,day)]}});};
+  const shift=(delta:number)=>{if(view==='week')setDate(addDays(date,7*delta));else{const d=new Date(date+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()+delta);setDate(dateKey(d));}};
+  const done=state.goalEntries.filter(entry=>reviewDates.includes(entry.date)&&entry.status==='yes');
+  const missed=state.goalEntries.filter(entry=>reviewDates.includes(entry.date)&&entry.status==='no');
+  const recorded=state.goalEntries.filter(entry=>reviewDates.includes(entry.date)&&entry.status!=='none');
+  const nextWeek=weekDays(addDays(date,7));
+  const nextPriorities=nextWeek.flatMap(day=>(state.plannerDays[day]?.priorities||[]).map(item=>({...item,date:day}))).slice(0,3);
+  const create=()=>{if(!name.trim())return;dispatch({type:'ADD_GOAL',payload:{name:name.trim(),color,icon,preferredTime:time,coachCheckIn:checkIn}});setAdding(false);setName('');setTime('');setCheckIn(false);};
+  const short=(value:string)=>new Date(value+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  return <div className="v3-page-shell v4-tracker">
+    <header className="v3-page-header"><div className="v3-page-title-group"><h1>{review?'Weekly review':'Habit Tracker'}</h1><p>{review?short(reviewDates[0])+' – '+short(reviewDates[6]):'Build the habits. Become the standard.'}</p></div><div className="v3-page-header-right">{review?<button className="v3-pill-btn" onClick={()=>setReview(false)}>← Back to habits</button>:<><button className="v3-pill-btn" onClick={()=>setReview(true)}>Weekly review ↗</button><button className="v3-pill-btn v3-pill-btn-navy" onClick={()=>setAdding(true)}>New habit +</button></>}<V3TopUtility /></div></header>
+    {review?<><section className="v4-review-summary"><h2>{recorded.length?'Your week, in perspective':'Your week is ready to begin'}</h2><p>{done.length} completed · {missed.length} missed · {recorded.length} recorded check-ins</p></section><div className="v4-review-grid">
+      <section><h2>Wins</h2>{done.length?state.goals.filter(goal=>done.some(entry=>entry.goalId===goal.id)).map(goal=><div className="v4-review-item" key={goal.id}><strong>{goal.name}</strong><p>{done.filter(entry=>entry.goalId===goal.id).length} completed check-ins this week</p></div>):<p>No completed check-ins recorded for this week yet.</p>}</section>
+      <section><h2>Patterns to fix</h2>{missed.length?state.goals.filter(goal=>missed.some(entry=>entry.goalId===goal.id)).map(goal=><div className="v4-review-item" key={goal.id}><strong>{goal.name}</strong><p>Missed on {missed.filter(entry=>entry.goalId===goal.id).map(entry=>short(entry.date)).join(', ')}</p></div>):<p>No missed check-ins recorded for this week.</p>}</section>
+      <section><h2>Next week’s Big 3</h2>{nextPriorities.length?nextPriorities.map(item=><div className="v4-review-item" key={item.id}><strong>{item.text}</strong><p>{short(item.date)}</p></div>):<p>No priorities saved for next week yet.</p>}<Link className="v3-pill-btn" href="/planner">Open planner →</Link></section>
+    </div></>:<section className="v4-habits-panel"><header><div><h2>Habits</h2><p>{state.goals.length} habits · {short(dates[0])} – {short(dates[dates.length-1])}</p></div><div className="v4-row"><div className="v3-segmented">{(['week','month'] as const).map(value=><button key={value} className={view===value?'is-active':''} aria-pressed={view===value} onClick={()=>setView(value)}>{value==='week'?'Week':'Month'}</button>)}</div><button className="v3-icon-btn-sm" aria-label="Previous range" onClick={()=>shift(-1)}>‹</button><button className="v3-icon-btn-sm" aria-label="Next range" onClick={()=>shift(1)}>›</button></div></header>
+      {!state.goals.length&&<div className="v4-empty"><h2>A small habit. A better day.</h2><p>Create your first habit to start tracking real progress.</p></div>}
+      {state.goals.map(goal=><article className="v4-habit" key={goal.id}><header><span className="v4-habit-icon" style={{color:goal.color}}>{ICONS[goal.icon as keyof typeof ICONS]||'◎'}</span><div><strong>{goal.name}</strong><p>{goal.preferredTime||'Any time'}{goal.coachCheckIn?' · Coach check-in preference on':''}</p></div><button className="v3-icon-btn-sm" aria-label={'Delete '+goal.name} onClick={()=>{if(window.confirm('Delete this habit and its check-in history?'))dispatch({type:'REMOVE_GOAL',payload:goal.id});}}>×</button></header>
+        <div className={'v4-habit-days '+view}>{dates.map(day=><div key={day}><span>{new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})} {Number(day.slice(-2))}</span><button className={'v4-check '+status(goal.id,day)} aria-label={goal.name+', '+day+': '+status(goal.id,day)+'. Click to change status.'} title={day+': '+status(goal.id,day)} onClick={()=>cycle(goal.id,day)}>{({yes:'✓',no:'×',skip:'–',none:'○'})[status(goal.id,day)]}</button></div>)}</div>
+      </article>)}
+      <button className="v3-inline-add-btn" onClick={()=>setAdding(true)}>+ Add habit</button><p className="v4-muted">✓ Done · × Missed · – Skipped · ○ Not recorded</p>
+    </section>}
+    {adding&&<V4Dialog title="New habit" onClose={()=>setAdding(false)}><form onSubmit={e=>{e.preventDefault();create();}}>
+      <label className="v4-field">Habit name<input autoFocus className="v3-field-input" required maxLength={500} placeholder="e.g. Read 20 pages" value={name} onChange={e=>setName(e.target.value)} /></label>
+      <fieldset className="v4-picker"><legend>Choose an icon</legend>{Object.entries(ICONS).map(([key,label])=><button key={key} type="button" aria-label={key} aria-pressed={icon===key} onClick={()=>setIcon(key as keyof typeof ICONS)}>{label}</button>)}</fieldset>
+      <fieldset className="v4-picker"><legend>Habit color</legend>{COLORS.map(value=><button key={value} type="button" style={{color:value}} aria-label={value} aria-pressed={color===value} onClick={()=>setColor(value)}>●</button>)}</fieldset>
+      <label className="v4-field">Preferred time (optional)<input className="v3-field-input" type="time" value={time} onChange={e=>setTime(e.target.value)} /></label>
+      <label className="v4-switch-row"><span>Coach check-in<small>Save your preference. Schedule calls separately in Calls.</small></span><input type="checkbox" role="switch" checked={checkIn} onChange={e=>setCheckIn(e.target.checked)} /></label>
+      <footer><button type="button" className="v3-pill-btn" onClick={()=>setAdding(false)}>Cancel</button><button className="v3-pill-btn v3-pill-btn-navy" disabled={!name.trim()}>Create habit</button></footer>
+    </form></V4Dialog>}
+  </div>;
 }

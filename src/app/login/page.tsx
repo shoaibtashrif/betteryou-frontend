@@ -23,8 +23,8 @@ export default function LoginPage() {
     try {
       const user = await login(email, password);
       router.replace(!user.onboardingCompleted ? '/onboarding' : user.role === 'admin' ? '/admin' : '/coach');
-    } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : 'Unable to sign in');
+    } catch {
+      setError('Unable to sign in. Check your email and password, then try again.');
     } finally {
       setSubmitting(false);
     }
@@ -44,6 +44,7 @@ export default function LoginPage() {
           <SocialSignInButtons />
 
           <form className="v3-auth-form" onSubmit={handleSubmit}>
+            {error && <div id="login-error" className="auth-error" role="alert">{error}</div>}
             <div className="v3-field-group">
               <label htmlFor="email">Email address</label>
               <input
@@ -64,6 +65,8 @@ export default function LoginPage() {
                 <input
                   id="password"
                   className="v3-auth-input"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error?'login-error':undefined}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   value={password}
@@ -97,12 +100,6 @@ export default function LoginPage() {
                 Forgot password?
               </Link>
             </div>
-
-            {error && (
-              <div className="auth-error" role="alert">
-                {error}
-              </div>
-            )}
 
             <button type="submit" className="v3-auth-submit" disabled={submitting}>
               {submitting ? 'Logging in…' : 'Log in'}

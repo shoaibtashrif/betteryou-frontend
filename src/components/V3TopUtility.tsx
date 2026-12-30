@@ -3,11 +3,16 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useAppContext } from '@/context/AppContext';
+import {callSchedulesApi,type CallSchedule} from '@/lib/outboundCalls';
 
 export default function V3TopUtility() {
   const { state, authUser } = useAppContext();
   const [open, setOpen] = useState(false);
   const popRef = useRef<HTMLDivElement>(null);
+  const [calls,setCalls]=useState<CallSchedule[]>([]);
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState('');
+  useEffect(()=>{if(!open)return;let alive=true;setLoading(true);callSchedulesApi().then(data=>{if(alive){setCalls(data.schedules.filter(call=>call.status==='scheduled').sort((a,b)=>Date.parse(a.dueAt)-Date.parse(b.dueAt)).slice(0,3));setError('');}}).catch(e=>{if(alive)setError(e.message);}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[open]);
 
   useEffect(() => {
     if (!open) return;
@@ -15,7 +20,9 @@ export default function V3TopUtility() {
       if (popRef.current && !popRef.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
+    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false);};
+    document.addEventListener('keydown',escape);
+    return () => {document.removeEventListener('mousedown', onDown);document.removeEventListener('keydown',escape);};
   }, [open]);
 
   const displayName = state.profile.name || authUser?.name || 'User';
@@ -40,23 +47,16 @@ export default function V3TopUtility() {
           <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>
-        <span className="v3-util-dot" aria-hidden="true" />
       </button>
 
       {open && (
         <div className="v3-notif-popover" role="dialog" aria-label="Notifications">
           <div className="v3-notif-head">
             <strong>Notifications</strong>
-            <span>All caught up</span>
+            <Link href="/settings?tab=notifications" onClick={()=>setOpen(false)}>Settings</Link>
           </div>
           <div className="v3-notif-body">
-            <div className="v3-notif-item">
-              <span className="v3-notif-bullet" />
-              <div>
-                <strong>Daily check-in ready</strong>
-                <small>Review your Top 3 priorities and habits for today.</small>
-              </div>
-            </div>
+            {loading?<p role="status">Loading reminders…</p>:error?<p role="alert">{error}</p>:calls.length?calls.map(call=><Link className="v3-notif-item" href="/calls" key={call.id} onClick={()=>setOpen(false)}><div><strong>{call.title}</strong><small>{new Date(call.dueAt).toLocaleString([], {timeZone:call.timezone})} · {call.timezone}</small></div></Link>):<p>No upcoming call reminders.</p>}
           </div>
         </div>
       )}
@@ -67,4 +67,3 @@ export default function V3TopUtility() {
     </div>
   );
 }
-

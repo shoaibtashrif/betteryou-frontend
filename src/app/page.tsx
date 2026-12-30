@@ -589,13 +589,11 @@ export default function Home() {
             <br />
             <span>version of yourself.</span>
           </h2>
-          <p>Start free today. Set your first check-in whenever you&apos;re ready.</p>
+          <p>Try it free, no sign-up needed. Send your first message in seconds.</p>
           <div className={styles.finalCtaActions}>
-            <Link href="/register" className={styles.sampleCallBtn}>
-              <span>Hear a sample call</span>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M4.3 3.2h2.1l1 2.6-1.3 1a7.2 7.2 0 003.1 3.1l1-1.3 2.6 1v2.1a1.2 1.2 0 01-1.3 1.2A9.7 9.7 0 013.1 4.5a1.2 1.2 0 011.2-1.3z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-              </svg>
+            <Link href="/guest" className={styles.sampleCallBtn}>
+              <span>Talk to your coach</span>
+              <Image src="/images/figma/landing-review/message-icon.svg" width={18} height={18} alt="" aria-hidden="true" />
             </Link>
           </div>
         </div>

@@ -1,6 +1,6 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="10.1074" height="10.1074" viewBox="0 0 10.1074 10.1074" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="V2/Icon/Calendar">
-<path id="Vector" d="M2.10571 1.68457H8.0017C8.46688 1.68457 8.84399 2.06167 8.84399 2.52685V8.0017C8.84399 8.46688 8.46688 8.84399 8.0017 8.84399H2.10571C1.64053 8.84399 1.26343 8.46688 1.26343 8.0017V2.52685C1.26343 2.06167 1.64053 1.68457 2.10571 1.68457Z" stroke-width="0.735085" stroke-linecap="round" stroke-linejoin="round" stroke="white" stroke-opacity="0.75"/>
-<path id="Vector_2" d="M6.73828 0.842285V2.52685M3.36914 0.842285V2.52685M1.26343 4.21142H8.84399" stroke-width="0.735085" stroke-linecap="round" stroke-linejoin="round" stroke="white" stroke-opacity="0.75"/>
+<path id="Vector" d="M4.58333 3.66667H17.4167C18.4292 3.66667 19.25 4.48748 19.25 5.5V17.4167C19.25 18.4292 18.4292 19.25 17.4167 19.25H4.58333C3.57081 19.25 2.75 18.4292 2.75 17.4167V5.5C2.75 4.48748 3.57081 3.66667 4.58333 3.66667Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="white" stroke-opacity="0.75"/>
+<path id="Vector_2" d="M14.6667 1.83333V5.5M7.33333 1.83333V5.5M2.75 9.16667H19.25" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="white" stroke-opacity="0.75"/>
 </g>
 </svg>

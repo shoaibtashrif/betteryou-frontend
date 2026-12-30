@@ -1,14 +1,15 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAppContext } from '@/context/AppContext';
 import ThemeControl from '@/components/ThemeControl';
 import DeleteAccount from '@/components/DeleteAccount';
 import V3TopUtility from '@/components/V3TopUtility';
-import { CartesiaVoice } from '@/lib/types';
-import { fetchCartesiaVoices, selectCartesiaVoice } from '@/lib/apiClient';
+import NotificationSettings from './NotificationSettings';
+import DataExport from './DataExport';
+import SaveStatus from './SaveStatus';
 
 export type SettingsTabId =
   | 'profile'
@@ -109,55 +110,7 @@ function TagChipsEditor({
 export default function V3SettingsShell({ initialTab = 'profile' }: { initialTab?: SettingsTabId }) {
   const { state, dispatch, authUser, logout } = useAppContext();
   const [tab, setTab] = useState<SettingsTabId>(initialTab);
-
-  // Voice picker state
-  const [voices, setVoices] = useState<CartesiaVoice[]>([]);
-  const [selectedVoiceId, setSelectedVoiceId] = useState(state.profile.voiceId || '');
-  const [voiceError, setVoiceError] = useState('');
-  const [savingVoiceId, setSavingVoiceId] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
-  const [voicesLoaded, setVoicesLoaded] = useState(false);
-  const voicesLoading = tab === 'voice' && !voicesLoaded && !voiceError;
-
-  // Live coach clock
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    if (tab !== 'voice' || voicesLoaded) return;
-    let cancelled = false;
-    void fetchCartesiaVoices()
-      .then((result) => {
-        if (!cancelled) {
-          setVoices(result.voices);
-          setSelectedVoiceId(result.selectedVoiceId || '');
-          setVoicesLoaded(true);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) setVoiceError(err instanceof Error ? err.message : 'Unable to load voices');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [tab, voicesLoaded]);
-
-  const chooseVoice = async (voiceId: string) => {
-    setVoiceError('');
-    setSavingVoiceId(voiceId);
-    try {
-      const id = await selectCartesiaVoice(voiceId);
-      setSelectedVoiceId(id);
-      dispatch({ type: 'UPDATE_PROFILE', payload: { voiceId: id } });
-    } catch (err) {
-      setVoiceError(err instanceof Error ? err.message : 'Unable to save voice');
-    } finally {
-      setSavingVoiceId(null);
-    }
-  };
+  useEffect(()=>{const requested=new URLSearchParams(window.location.search).get('tab');if(requested&&['profile','voice','notifications','appearance','subscription','privacy','help'].includes(requested))setTab(requested as SettingsTabId);},[]);
 
   const currentFontSize = state.profile.fontSize || 'medium';
   const handleFontSizeChange = (size: 'small' | 'medium' | 'large') => {
@@ -172,18 +125,6 @@ export default function V3SettingsShell({ initialTab = 'profile' }: { initialTab
   const handleTimezoneChange = (tz: string) => {
     dispatch({ type: 'UPDATE_PROFILE', payload: { timezone: getSafeTimezone(tz) } });
   };
-  const detectDeviceTimezone = () => {
-    try {
-      const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (detected) handleTimezoneChange(detected);
-    } catch { /* ignore */ }
-  };
-
-  const previewTime = new Date(nowMs).toLocaleTimeString('en-US', {
-    timeZone: currentTimezone,
-    hour: 'numeric',
-    minute: '2-digit',
-  });
   const hasCustomTimezone = !COMMON_TIMEZONES.some((t) => t.value === currentTimezone);
 
   const displayName = state.profile.name || authUser?.name || 'Your profile';
@@ -198,11 +139,6 @@ export default function V3SettingsShell({ initialTab = 'profile' }: { initialTab
   const tierLabel = isAdmin
     ? 'Owner access'
     : ({ free: 'Free Plan', pro: 'Pro Plan', elite: 'Elite Plan' }[state.subscription.tier] || 'Free Plan');
-
-  const selectedVoice = voices.find((v) => v.id === selectedVoiceId);
-  const matchingVoices = voices.filter((v) =>
-    `${v.name} ${v.description} ${v.country || ''}`.toLowerCase().includes(search.toLowerCase())
-  );
 
   const navItems: { id: SettingsTabId; label: string; badge?: string }[] = [
     { id: 'profile', label: 'Profile' },
@@ -282,7 +218,7 @@ export default function V3SettingsShell({ initialTab = 'profile' }: { initialTab
             <>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
                 <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500 }}>Profile</h2>
-                <span className="v3-saved-pill">Changes save automatically</span>
+                <SaveStatus />
               </div>
 
               <div className="settings-profile-identity">
@@ -365,120 +301,12 @@ export default function V3SettingsShell({ initialTab = 'profile' }: { initialTab
                 />
               </div>
               </details>
+              <DeleteAccount />
             </>
           )}
 
-          {tab === 'voice' && (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-                <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500 }}>Voice &amp; calls</h2>
-                <Link href="/calls" className="v3-pill-btn">
-                  Manage Call Schedules ↗
-                </Link>
-              </div>
-
-              <div className="v3-field-group">
-                <label>Coach time zone · Current coach time: {previewTime} ({currentTimezone})</label>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <select
-                    aria-label="Coach time zone"
-                    className="v3-field-input"
-                    style={{ flex: 1, minWidth: 220 }}
-                    value={currentTimezone}
-                    onChange={(e) => handleTimezoneChange(e.target.value)}
-                  >
-                    {hasCustomTimezone && <option value={currentTimezone}>{currentTimezone}</option>}
-                    {COMMON_TIMEZONES.map((tz) => (
-                      <option key={tz.value} value={tz.value}>
-                        {tz.label}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="button" className="v3-pill-btn" onClick={detectDeviceTimezone}>
-                    Use device time zone
-                  </button>
-                </div>
-              </div>
-
-              <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: 18 }}>
-                <div className="v3-mono-label" style={{ marginBottom: 10 }}>COACH VOICE</div>
-                <p style={{ fontSize: '0.86rem', color: 'var(--color-text-secondary)', marginBottom: 12 }}>
-                  Current voice: <strong>{selectedVoice?.name || (voicesLoading ? 'Loading…' : 'Default voice')}</strong>
-                </p>
-
-                {voiceError && (
-                  <p role="alert" style={{ color: '#DC2626', fontSize: '0.84rem' }}>
-                    {voiceError}
-                  </p>
-                )}
-
-                {voicesLoading ? (
-                  <div className="v3-skel" style={{ height: 42, width: '100%' }} />
-                ) : (
-                  <>
-                    <input
-                      className="v3-field-input"
-                      type="search"
-                      placeholder="Search available voices…"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      style={{ marginBottom: 12 }}
-                    />
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10, maxHeight: 320, overflowY: 'auto' }}>
-                      {matchingVoices.map((voice) => {
-                        const isSel = selectedVoiceId === voice.id;
-                        return (
-                          <button
-                            key={voice.id}
-                            type="button"
-                            disabled={savingVoiceId !== null}
-                            onClick={() => void chooseVoice(voice.id)}
-                            className="v3-task-row"
-                            style={{
-                              marginBottom: 0,
-                              cursor: 'pointer',
-                              textAlign: 'left',
-                              borderColor: isSel ? '#4A9BE0' : undefined,
-                            }}
-                          >
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <strong style={{ display: 'block', fontSize: '0.86rem' }}>{voice.name}</strong>
-                              <small style={{ color: 'var(--color-text-secondary)', fontSize: '0.75rem' }}>
-                                {voice.description || voice.country || 'Voice'}
-                              </small>
-                            </div>
-                            <span className="v3-mono-label">
-                              {savingVoiceId === voice.id ? '…' : isSel ? '✓' : '+'}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-              </div>
-            </>
-          )}
-
-          {tab === 'notifications' && (
-            <>
-              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500 }}>Notifications</h2>
-              <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.88rem', margin: 0 }}>
-                Configure when BetterYou nudges you for daily check-ins, habits, and scheduled accountability calls.
-              </p>
-              <div className="v3-task-row">
-                <div className="v3-task-text">
-                  <strong>Scheduled accountability calls</strong>
-                  <small style={{ display: 'block', color: 'var(--color-text-secondary)' }}>
-                    Manage recurring morning &amp; evening voice calls.
-                  </small>
-                </div>
-                <Link href="/calls" className="v3-pill-btn v3-pill-btn-navy">
-                  Configure Calls ↗
-                </Link>
-              </div>
-            </>
-          )}
+          {tab === 'voice' && <><h2>Voice &amp; calls</h2><span className="v3-mono-label">CALL SCHEDULE</span><label className="v4-field">Time zone<select className="v3-field-input" value={currentTimezone} onChange={e=>handleTimezoneChange(e.target.value)}>{hasCustomTimezone&&<option value={currentTimezone}>{currentTimezone}</option>}{COMMON_TIMEZONES.map(tz=><option key={tz.value} value={tz.value}>{tz.label}</option>)}</select></label><p className="v4-muted">Changes save automatically.</p></>}
+          {tab === 'notifications' && <NotificationSettings />}
 
           {tab === 'appearance' && (
             <>
@@ -522,7 +350,7 @@ export default function V3SettingsShell({ initialTab = 'profile' }: { initialTab
 
           {tab === 'privacy' && (
             <>
-              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500 }}>Privacy &amp; data</h2>
+              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 500 }}>Privacy &amp; data</h2><DataExport />
               <div className="v3-task-row" style={{ flexWrap: 'wrap' }}>
                 <div className="v3-task-text">
                   <strong>Clear chat history</strong>
@@ -542,8 +370,11 @@ export default function V3SettingsShell({ initialTab = 'profile' }: { initialTab
                   Clear chats
                 </button>
               </div>
-              <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: 16 }}>
-                <DeleteAccount />
+              <div className="v3-task-row" style={{ flexWrap: 'wrap' }}>
+                <div className="v3-task-text">
+                  <strong>Account deletion</strong>
+                  <small style={{ display: 'block', color: 'var(--color-text-secondary)' }}>Account deletion is managed from Profile.</small><button className="v3-pill-btn" onClick={()=>setTab('profile')}>Open Profile →</button>
+                </div>
               </div>
             </>
           )}
@@ -566,4 +397,3 @@ export default function V3SettingsShell({ initialTab = 'profile' }: { initialTab
     </div>
   );
 }
-

@@ -1,0 +1,425 @@
+ANTIGRAVITY / DESKTOP IMPLEMENTATION GUIDE
+
+
+BetterYou landing page
+
+First changes                                   Correct the hero buttons, restore the timeline artwork and section order, and replace the repeating footer ridge with
+                                                the supplied Figma export. Preserve the website’s registration, billing and account behaviour.
+
+Reference                                       Use All screens, frame 1082:35394, at 1440 × 11497. The linked Figma master is read-only. Ignore hidden hero
+                                                alternatives. The packaged reference.png is the full-size design.
+
+Evidence                                        The live desktop content measured 1348 px wide. The screenshots come from the earlier scrolling capture. Section
+                                                sizes, link targets and accent colours were rechecked in the browser. Differences in width can affect wrapping and
+                                                spacing.
+
+Guide                                           Page 2 covers colours. Page 3 shows the ridge. Pages 4–17 follow the design order. Page 18 covers phone
+                                                motion. Page 19 describes verification. Click a section title to open Figma.
+
+Implementation files                            Read layers.json for measured geometry, typography, gradients, effects and strokes on selected layers. Use
+                                                heading-runs.json for mixed text colours. Inspect any missing or mixed value in Figma before coding. Capture the
+                                                finished build at the reference width for sign-off.
+
+PDF attachments                                 Save all seven files from the PDF attachments panel into one folder for the developer and Antigravity.
+                                                Page 20 lists all 16 goal colours. Apply it alongside page 12. Use page 18 for the phone animation.
+
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                                       1
+DESKTOP / CSS AND FIGMA TEXT RUNS
+
+
+Colour corrections by component
+
+   Blue #4A9BE0                                     Teal #2A9DBF                           Navy #0D1B2A                           Dark button #15304A
+
+
+
+
+Change blue to teal                             Start your trial, Sign up now, BetterYou calls you, Good days and hard ones, answered straight and version of
+                                                yourself all render in #4A9BE0. Apply #2A9DBF only to the specified fills and text spans.
+
+Keep blue                                       The timeline phrase Never on your own uses #4A9BE0 in both sources. Avoid a site-wide replacement.
+
+Keep teal                                       The summit, goals and pricing heading accents already match #2A9DBF. The feature heading needs solid teal on
+                                                never forgets.
+
+Preserve contrast                               Use #0D1B2A on the footer base, #15304A for the two footer action fills, #DCEFF0 for the email and white at 55%
+                                                opacity for secondary footer links. Check native styles before sampling compressed screenshots.
+
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                                     2
+FOOTER ARTWORK / FIGMA 1082:39189
+
+
+The dotted mountain below the closing headline
+ FIGMA / ONE HIGH CENTRAL SUMMIT
+
+
+
+
+ LIVE CAPTURE / THREE REPEATED HIGH PEAKS
+
+
+
+
+Replace the asset                               Replace landing-dot-ridge.svg with the original vector group or packaged ridge.png. Place it outside the padded
+                                                content column, centred, without tiling. The current container is 1292 × 112.
+
+At 1440 px                                      Use x0, y10804, width 1440, height 120. This starts 436 px into the final section and overlaps the footer by 20 px.
+                                                Preserve the 7.2 px row spacing and the three fills at 10% teal, 85% white and 60% pale cyan (#DCEFF0).
+
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                                         3
+DESKTOP / FIGMA 1082:36574 / 900 PX HIGH AT 1440 PX
+
+
+Hero & navigation
+FIGMA / 1440 PX                                                                                    WEBSITE / 1348 PX
+
+
+
+
+Change both blue buttons to #2A9DBF. Set trial to 170 × 46 at (1214,46) and signup to 155 × 46 at (133,627). Live sizes are 144.4 × 40.8 and 150 × 48.4.
+Keep the 28 px hero radius.
+
+
+
+Frame coordinates / y 0 to 900 px • Captured website section height 884 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                        4
+DESKTOP / FIGMA 1082:37117 / 658 PX HIGH AT 1440 PX
+
+
+Brand statement
+FIGMA / 1440 PX                                                                                       WEBSITE / 1348 PX
+
+
+
+
+Place the highlights bar at (120,980), 1200 × 35. Centre the 1000 × 245 statement at x220, y1184.8. Keep corner dots and the logo visible when the scroll
+reveal completes.
+
+
+
+Frame coordinates / y 900 to 1558 px • Captured website section height 668 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                         5
+DESKTOP / FIGMA 1082:37394 / 1008 PX HIGH AT 1440 PX
+
+
+Morning-to-night timeline
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+Keep #4A9BE0 on Never on your own. Replace Deep work and Gym goal with the Planner and Tracker mockups. Use Quick call and Day 21. Set all five
+images to 230.4 × 300 at y2027, with 20 px corners and 24 px on Review.
+
+
+
+Frame coordinates / y 1558 to 2566 px • Captured website section height 846 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                6
+DESKTOP / FIGMA 1082:37550 / 949 PX HIGH AT 1440 PX
+
+
+A coach that never forgets
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+Use solid #2A9DBF for never forgets. Remove the live gradient on those words. Set the grid to 1200 × 540 at (120,2895). Side cards are 380 × 250, radius
+24, with 20 px between rows. Preserve the dotted central illustration.
+
+
+
+Frame coordinates / y 2566 to 3515 px • Captured website section height 893 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                       7
+DESKTOP / FIGMA 1082:37703 / 956 PX HIGH AT 1440 PX
+
+
+Coach chat showcase
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+Replace the single inset showcase image with accessible text and separate artwork. Use a 634 × 555 chat card at x120 and 542 × 560 illustration at x778,
+both y3815 with 20 px corners. Use #2A9DBF on Coach does.
+
+
+
+Frame coordinates / y 3515 to 4471 px • Captured website section height 814 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                        8
+DESKTOP / FIGMA 1082:37732 / 510 PX HIGH AT 1440 PX
+
+
+Summit call to action
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+Keep the teal headline. Use the summit group at (120,4487), 1200 × 420. Restore its original vector slopes, dashed trail, milestone positions and flag. Set
+the primary action to 236 × 52 at (192,4807).
+
+
+
+Frame coordinates / y 4471 to 4981 px • Captured website section height 492 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                           9
+DESKTOP / FIGMA 1082:37757 / 863 PX HIGH AT 1440 PX
+
+
+Accountability calls
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+Change BetterYou calls you to #2A9DBF. Align the 477 × 226 schedule at (120,5428.5) with the 667 × 671 illustration at (653,5077). Both corners use 20
+px. Use the Figma phone icon in the call overlay.
+
+
+
+Frame coordinates / y 4981 to 5844 px • Captured website section height 628 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                       10
+DESKTOP / FIGMA 1082:37792 / 652 PX HIGH AT 1440 PX
+
+
+Why BetterYou works
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+Keep 10 min on one line in the 154 × 56 text box. Place the metric columns at x508, 708 and 1088 with widths 200, 380 and 220. Align charts at y6352. Use
+55% white for 10 min and $0.
+
+
+
+Frame coordinates / y 5844 to 6496 px • Captured website section height 544 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                       11
+DESKTOP / FIGMA 1082:38358 / 700 PX HIGH AT 1440 PX
+
+
+Example goals
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+Place after metrics. Restore the 74 px first track at y6784, starting at x-90. Clip horizontal overflow inside the section. Keep the coloured icons, edge fades
+and white Added chip. Preserve #2A9DBF in the headline.
+
+
+
+Frame coordinates / y 6496 to 7196 px • Captured website section height 688 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                               12
+DESKTOP / FIGMA 1082:38487 / 875 PX HIGH AT 1440 PX
+
+
+Support from BetterYou
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+Change the heading from 54 to 52 px and its blue second line to #2A9DBF. Cards start at x120, 528 and 936 at y7496. Use 384 × 406 cards with radius 20
+and 366 × 262 images with radius 14, inset 9 px.
+
+
+
+Frame coordinates / y 7196 to 8071 px • Captured website section height 755 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                     13
+DESKTOP / FIGMA 1082:38509 / 546 PX HIGH AT 1440 PX
+
+
+Testimonials
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+At y8306 use 386.67 × 231 cards with 20 px gaps and 24 px corners. Show the next card from x1340. Use approved portraits and quotes only. Figma labels
+these as placeholders.
+
+
+
+Frame coordinates / y 8071 to 8617 px • Captured website section height 532 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                     14
+DESKTOP / FIGMA 1082:38518 / 1048 PX HIGH AT 1440 PX
+
+
+Pricing
+FIGMA / 1440 PX                                                                                        WEBSITE / 1348 PX
+
+
+
+
+Move pricing below testimonials. Use a 1200 px row at y9005. Each plan is 384 × 516 with 24 px gaps. Use 28 px radius for Pro and 24 px for the others.
+Align the toggle beside the heading. Preserve billing logic.
+
+
+
+Frame coordinates / y 8617 to 9665 px • Captured website section height 956 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                        15
+DESKTOP / FIGMA 1082:38600 / 703 PX HIGH AT 1440 PX
+
+
+Frequently asked questions
+FIGMA / 1440 PX                                                                                         WEBSITE / 1348 PX
+
+
+
+
+Change answered straight to #2A9DBF. Set the left column at (120,9769) and accordion at (580,9769), 740 × 439 in the default state. Keep the first answer
+open and restore the corner texture.
+
+
+
+Frame coordinates / y 9665 to 10368 px • Captured website section height 700 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                       16
+DESKTOP / FIGMA 1082:38734 / 1129 PX HIGH AT 1440 PX
+
+
+Final CTA & footer
+FIGMA / 1440 PX                                                                                           WEBSITE / 1348 PX
+
+
+
+
+Change version of yourself to #2A9DBF. Set the sample button to 198 × 52 at (621,10712). Restore the tick pattern and ridge on page 3. Clip the 291 px
+wordmark inside the 1440 × 250 frame at y11247.
+
+
+
+Frame coordinates / y 10368 to 11497 px • Captured website section height 1037 px at the narrower width
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                       17
+HERO MOTION / PRODUCT REQUIREMENT
+
+
+Phone demo and voice-call transition
+CHAT / LIVE CAPTURE                                                                              ACTIVE CALL / LIVE CAPTURE
+
+
+
+
+Keep the existing sequence
+The recording shows messaging (00:05 to 00:17), incoming call (around 00:19), active call (00:21 to 00:25) and planner (around 00:27). Preserve the order and timing.
+
+Expand the active call only
+The phone stays the same size in the recording. Expand the active call into roughly the right half of the desktop hero as requested. Keep navigation, headline and signup visible. Return to
+handset size for the planner.
+Verify two loops
+At 1440 px the resting phone measures 271.43 × 558.30 px at (1023.29, 196.85). Preserve the avatar, timer, waveform, mute and end controls. Test pause and reduced motion. The
+expansion is an owner request beyond the static Figma frame.
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                                                             18
+ANTIGRAVITY / DESKTOP ACCEPTANCE TESTS
+
+
+Verification before sign-off
+
+Capture                                         Set content width to 1440 CSS px, device scale 1 and zoom 100%. Load all fonts and images. Pause the phone on
+                                                the reference chat frame. Match the first open FAQ, monthly billing and initial chip positions.
+
+Compare                                         Capture the entire scrolling main element as a lossless PNG. From the extracted folder with Python and Pillow, run
+                                                python compare.py actual.png. A size failure must be investigated before comparing pixels. Never stretch the
+                                                capture.
+
+Inspect                                         Review overlay.png and difference.png at 100%. The script reports changed pixels and local bounds per section.
+                                                Resolve geometry, type, image crops, gradients, borders, shadows and opacity. Report any rendering differences
+                                                that remain.
+
+Exercise controls                               Check anchor navigation after moving pricing. Verify monthly and yearly prices, plan selection, selected goals,
+                                                registration, FAQ keyboard controls and phone pause. Hear a sample call links to /register and all legal links point
+                                                to /help. Confirm intended destinations before release.
+
+Return evidence                                 Supply before and after captures, diff counts and a motion recording. List unresolved differences by Figma node.
+                                                The 1348 px evidence cannot establish a 1440 px pixel match.
+
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                                          19
+EXAMPLE GOALS / FIGMA 1082:38358 / SUPPLEMENT TO PAGE 12
+
+
+Icon colours for both copies of the scrolling rows
+Assign colours by goal name. Keep the original glyphs and apply the base colour only to the 40 px circle behind each glyph.
+Overlay a white gradient from 28% opacity to transparent. Match the gradient angle and edge fades in layers.json.
+
+       Ship the client proposal                                #2A9DBF                       Save $200                                     #E9B44C
+
+       30-min run                                              #2FB36B                       Phone-free mornings                           #8B7CF6
+
+       Call mum every Sunday                                   #2A9DBF                       Finish the portfolio site                     #2A9DBF
+
+       Read 20 pages                                           #E9B44C                       Date night                                    #E8846B
+
+       Lights out by 11 PM                                     #8B7CF6                       Gym 3x this week                              #2FB36B
+
+       Cook at home                                            #E8846B                       Learn 10 Spanish words                        #E9B44C
+
+       Mood check-in                                           #2A9DBF                       10k steps                                     #2FB36B
+
+       10-min stretch                                          #2FB36B                       Meditate 5 min                                #8B7CF6
+
+
+Default chip                       Use a #1C3D5C to #132C44 gradient, 9% white border, white title and #8FA3B8 secondary text.
+
+Selected Call mum                  Use #FFFFFF with #0D1B2A text. Use #2A9DBF at 14% for the badge and #1F86A6 for Added.
+
+Loop check                         Restore Meditate 5 min in row three. Compare each copy away from the faded edges over two full loops.
+
+
+
+BETTERYOU / ENGINEERING HANDOFF / DESKTOP WEB                                                                                                        20
+

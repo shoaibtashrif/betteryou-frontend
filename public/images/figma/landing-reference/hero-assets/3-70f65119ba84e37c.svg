@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Icon btn" filter="url(#filter0_dd_0_194)">
+<rect x="28" y="16" width="40" height="40" rx="20" fill="white"/>
+<g id="V2/Icon/Bell">
+<path id="Vector" d="M43.5 33C43.5 31.8065 43.9741 30.6619 44.818 29.818C45.6619 28.9741 46.8065 28.5 48 28.5C49.1935 28.5 50.3381 28.9741 51.182 29.818C52.0259 30.6619 52.5 31.8065 52.5 33C52.5 38.25 54.75 39.75 54.75 39.75H41.25C41.25 39.75 43.5 38.25 43.5 33Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#15304A"/>
+<path id="Vector_2" d="M46.725 42.75C46.8505 42.9783 47.0351 43.1688 47.2594 43.3014C47.4837 43.434 47.7394 43.504 48 43.504C48.2606 43.504 48.5163 43.434 48.7406 43.3014C48.9649 43.1688 49.1495 42.9783 49.275 42.75" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#15304A"/>
+</g>
+<circle id="Ellipse" cx="58" cy="31" r="3" fill="#1B4965" stroke-width="2" stroke="white"/>
+</g>
+<defs>
+<filter id="filter0_dd_0_194" x="0" y="0" width="96" height="96" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feGaussianBlur stdDeviation="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0509804 0 0 0 0 0.105882 0 0 0 0 0.164706 0 0 0 0.04 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_194"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="4" operator="erode" in="SourceAlpha" result="effect2_dropShadow_0_194"/>
+<feOffset dy="12"/>
+<feGaussianBlur stdDeviation="16"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0509804 0 0 0 0 0.105882 0 0 0 0 0.164706 0 0 0 0.07 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_194" result="effect2_dropShadow_0_194"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_194" result="shape"/>
+</filter>
+</defs>
+</svg>

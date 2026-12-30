@@ -1,14 +1,18 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useLocalDraft } from '@/lib/useLocalDraft';
 import { useAppContext } from '@/context/AppContext';
 import { getToday, getWeekDates } from '@/lib/storage';
+import V4Dialog from '@/components/V4Dialog';
+import PlannerCalendar from '@/components/PlannerCalendar';
+import { dateKey, scheduleHour } from '@/lib/calendarDates';
 import V3TopUtility from '@/components/V3TopUtility';
 
 const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const HOURS = Array.from({ length: 15 }, (_, i) => i + 7); // 7 AM .. 9 PM
+const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 interface ExtraTask {
   id: string;
@@ -27,18 +31,10 @@ function formatHourLabel(hour24: number) {
   return `${h}:00 ${period}`;
 }
 
-function parseScheduleHour(timeStr: string): number {
-  const m = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
-  if (!m) return 8;
-  let h = parseInt(m[1], 10);
-  const period = m[3].toUpperCase();
-  if (period === 'PM' && h !== 12) h += 12;
-  if (period === 'AM' && h === 12) h = 0;
-  return h;
-}
 
 export default function PlannerPage() {
   const { state, dispatch } = useAppContext();
+  const router = useRouter();
   const [selectedDate, setSelectedDate] = useState(getToday());
   const [calView, setCalView] = useState<'day' | 'week' | 'month'>('day');
 
@@ -65,6 +61,9 @@ export default function PlannerPage() {
   const [showAddSchedule, setShowAddSchedule] = useState(false);
   const [newScheduleTime, setNewScheduleTime] = useState('09:00');
   const [newScheduleTitle, setNewScheduleTitle] = useState('');
+  const [entryKind, setEntryKind] = useState<'task'|'event'|'note'>('event');
+  const [entryDate, setEntryDate] = useState(getToday());
+  const openEntry = (date: string) => { setEntryDate(date); setShowAddSchedule(true); };
 
   const weekDates = getWeekDates(selectedDate);
   const today = getToday();
@@ -76,6 +75,8 @@ export default function PlannerPage() {
     schedule: [],
   };
   const notepad = plannerDay.notes || '';
+  const hasDayContent = plannerDay.priorities.length > 0 || plannerDay.schedule.length > 0 || otherTasks.length > 0 || Boolean(notepad.trim()) || Boolean(plannerDay.dailyFocus.trim());
+  const showBlankDay = !hasDayContent && !showAddOther && !showAddPriority && !showAddSchedule;
 
   // One-time migration: if user had a localStorage note on this device and DB note is empty, push it to DB
   useEffect(() => {
@@ -92,8 +93,8 @@ export default function PlannerPage() {
 
   const navigateWeek = (direction: number) => {
     const d = new Date(selectedDate + 'T00:00:00');
-    d.setDate(d.getDate() + 7 * direction);
-    setSelectedDate(d.toISOString().split('T')[0]);
+    if (calView === 'month') { d.setDate(1); d.setMonth(d.getMonth() + direction); } else d.setDate(d.getDate() + 7 * direction);
+    setSelectedDate(dateKey(d));
   };
 
   const handleAddPriority = () => {
@@ -111,15 +112,19 @@ export default function PlannerPage() {
   };
 
   const handleAddScheduleItem = () => {
-    if (!newScheduleTitle.trim()) return;
+    if (!newScheduleTitle.trim() || !entryDate || (entryKind === 'event' && !newScheduleTime)) return;
+    if (entryKind === 'task') dispatch({type:'ADD_PRIORITY',payload:{date:entryDate,text:newScheduleTitle.trim()}});
+    else if (entryKind === 'note') dispatch({type:'SET_PLANNER_NOTES',payload:{date:entryDate,notes:[state.plannerDays[entryDate]?.notes,newScheduleTitle.trim()].filter(Boolean).join('\n')}});
+    else {
     const [hours, minutes] = newScheduleTime.split(':').map(Number);
     const period = hours >= 12 ? 'PM' : 'AM';
     const h = hours % 12 || 12;
     const formattedTime = `${h}:${minutes.toString().padStart(2, '0')} ${period}`;
     dispatch({
       type: 'ADD_SCHEDULE_ITEM',
-      payload: { date: selectedDate, time: formattedTime, title: newScheduleTitle.trim() },
+      payload: { date: entryDate, time: formattedTime, title: newScheduleTitle.trim() },
     });
+    }
     setNewScheduleTitle('');
     setNewScheduleTime('09:00');
     setShowAddSchedule(false);
@@ -131,21 +136,14 @@ export default function PlannerPage() {
     return day.priorities.length + day.schedule.length;
   };
 
-  const selectedDateObj = new Date(selectedDate + 'T00:00:00');
-  const monthStart = new Date(selectedDateObj.getFullYear(), selectedDateObj.getMonth(), 1);
-  const monthCells = Array.from({ length: 35 }, (_, i) => {
-    const d = new Date(monthStart);
-    d.setDate(1 - monthStart.getDay() + i);
-    return d.toISOString().split('T')[0];
-  });
 
   return (
     <div className="v3-page-shell">
       {/* Header */}
       <header className="v3-page-header">
         <div className="v3-page-title-group">
-          <h1>Daily Planner</h1>
-          <p>Focus on what moves the needle today.</p>
+          <h1>Planner</h1>
+          <p>Today · Plan your day. Own your outcomes.</p>
         </div>
         <div className="v3-page-header-right">
           {selectedDate !== today && (
@@ -160,16 +158,16 @@ export default function PlannerPage() {
       {/* Top Horizontal Date Strip Card */}
       <section className="v3-planner-strip-card" aria-label="Week navigation">
         <div className="v3-planner-month-nav">
-          <button type="button" className="v3-icon-btn-sm" aria-label="Previous week" onClick={() => navigateWeek(-1)}>
+          <button type="button" className="v3-icon-btn-sm" aria-label={calView === 'month' ? 'Previous month' : 'Previous week'} onClick={() => navigateWeek(-1)}>
             ‹
           </button>
           <span className="v3-planner-month-label">{formatFullMonth(selectedDate)}</span>
-          <button type="button" className="v3-icon-btn-sm" aria-label="Next week" onClick={() => navigateWeek(1)}>
+          <button type="button" className="v3-icon-btn-sm" aria-label={calView === 'month' ? 'Next month' : 'Next week'} onClick={() => navigateWeek(1)}>
             ›
           </button>
         </div>
 
-        <div className="v3-planner-days-row">
+        {calView === 'day' && <div className="v3-planner-days-row">
           {weekDates.map((date) => {
             const d = new Date(date + 'T00:00:00');
             const isSelected = date === selectedDate;
@@ -188,11 +186,23 @@ export default function PlannerPage() {
               </button>
             );
           })}
-        </div>
+        </div>}
+        <div className="v3-segmented" aria-label="Calendar view">{(['day','week','month'] as const).map(view => <button key={view} aria-pressed={calView===view} className={calView===view?'is-active':''} onClick={() => setCalView(view)}>{view[0].toUpperCase()+view.slice(1)}</button>)}</div>
+        <button className="v3-pill-btn" onClick={() => openEntry(selectedDate)}>+ Add</button>
       </section>
 
-      {/* Split Notebook Card */}
-      <section className="v3-notebook-card">
+      {/* Blank-day state stays focused until the user chooses how to begin. */}
+      {calView !== 'day' ? <PlannerCalendar view={calView} date={selectedDate} onAdd={openEntry} /> : showBlankDay ? (
+        <section className="v3-planner-empty-card" aria-label="Empty planner day">
+          <div className="v3-planner-empty-icon" aria-hidden="true">✦</div>
+          <h2>Your day is clear</h2>
+          <p>Start with a simple plan and make today count.</p>
+          <div className="v3-planner-empty-actions">
+            <button type="button" className="v3-pill-btn v3-pill-btn-navy" onClick={() => router.push('/coach')}>Plan my day</button>
+            <button type="button" className="v3-pill-btn" onClick={() => setShowAddOther(true)}>Add a task</button>
+          </div>
+        </section>
+      ) : <section className="v3-notebook-card">
         {/* Left Warm Paper Page */}
         <div className="v3-notebook-left">
           {/* TOP 3 */}
@@ -328,7 +338,7 @@ export default function PlannerPage() {
             </div>
             <textarea
               className="v3-notepad-area"
-              rows={notepadExpanded ? 10 : 5}
+              rows={5}
               placeholder="Brain dump, meeting notes, reflections..."
               value={notepad}
               onChange={(e) => handleNoteChange(e.target.value)}
@@ -375,45 +385,17 @@ export default function PlannerPage() {
               <button
                 type="button"
                 className="v3-pill-btn v3-pill-btn-navy"
-                onClick={() => setShowAddSchedule((prev) => !prev)}
+                onClick={() => openEntry(selectedDate)}
               >
                 + Block
               </button>
             </div>
           </div>
 
-          {showAddSchedule && (
-            <div className="v3-task-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <input
-                type="time"
-                className="v3-field-input"
-                style={{ width: 130 }}
-                value={newScheduleTime}
-                onChange={(e) => setNewScheduleTime(e.target.value)}
-              />
-              <input
-                type="text"
-                className="v3-field-input"
-                style={{ flex: 1, minWidth: 160 }}
-                placeholder="Deep work, workout, call..."
-                value={newScheduleTitle}
-                onChange={(e) => setNewScheduleTitle(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleAddScheduleItem();
-                  if (e.key === 'Escape') setShowAddSchedule(false);
-                }}
-                autoFocus
-              />
-              <button type="button" className="v3-pill-btn v3-pill-btn-navy" onClick={handleAddScheduleItem}>
-                Add
-              </button>
-            </div>
-          )}
-
           {calView === 'day' && (
             <div className="v3-timeline-list">
               {HOURS.map((hour) => {
-                const itemsInHour = plannerDay.schedule.filter((item) => parseScheduleHour(item.time) === hour);
+                const itemsInHour = plannerDay.schedule.filter((item) => scheduleHour(item.time) === hour);
                 return (
                   <div key={hour} className="v3-timeline-slot">
                     <span className="v3-timeline-hour">{formatHourLabel(hour)}</span>
@@ -449,84 +431,16 @@ export default function PlannerPage() {
             </div>
           )}
 
-          {calView === 'week' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {weekDates.map((dStr) => {
-                const d = new Date(dStr + 'T00:00:00');
-                const dayData = state.plannerDays[dStr];
-                const items = dayData?.schedule || [];
-                return (
-                  <div
-                    key={dStr}
-                    className="v3-task-row"
-                    style={{
-                      flexDirection: 'column',
-                      alignItems: 'stretch',
-                      cursor: 'pointer',
-                      borderColor: dStr === selectedDate ? '#4A9BE0' : undefined,
-                    }}
-                    onClick={() => {
-                      setSelectedDate(dStr);
-                      setCalView('day');
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <strong>
-                        {DAYS_SHORT[d.getDay()]}, {MONTHS[d.getMonth()]} {d.getDate()}
-                      </strong>
-                      <span className="v3-mono-label">{items.length} blocks</span>
-                    </div>
-                    {items.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
-                        {items.map((it) => (
-                          <span key={it.id} className="v3-metric-pill">
-                            {it.time} {it.title}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
 
-          {calView === 'month' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6 }}>
-              {DAYS_SHORT.map((d) => (
-                <div key={d} className="v3-mono-label" style={{ textAlign: 'center', padding: '4px 0' }}>
-                  {d}
-                </div>
-              ))}
-              {monthCells.map((dateStr) => {
-                const d = new Date(dateStr + 'T00:00:00');
-                const count = countItems(dateStr);
-                const isSel = dateStr === selectedDate;
-                return (
-                  <button
-                    key={dateStr}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDate(dateStr);
-                      setCalView('day');
-                    }}
-                    className={`v3-planner-day-tile${isSel ? ' is-selected' : ''}${count > 0 ? ' has-items' : ''}`}
-                    style={{
-                      border: '1px solid var(--color-border)',
-                      opacity: d.getMonth() === selectedDateObj.getMonth() ? 1 : 0.45,
-                    }}
-                  >
-                    <span className="day-num" style={{ fontSize: '0.86rem' }}>
-                      {d.getDate()}
-                    </span>
-                    <span className="day-dot" />
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
-      </section>
+      </section>}
+      {notepadExpanded && <V4Dialog title="Notepad" wide onClose={() => setNotepadExpanded(false)}><p>{selectedDate} · Changes save automatically</p><textarea aria-label="Expanded notepad" className="v3-notepad-area v4-expanded-note" maxLength={20000} value={notepad} onChange={e=>handleNoteChange(e.target.value)} /><footer><button className="v3-pill-btn" onClick={()=>setNotepadExpanded(false)}>Done</button></footer></V4Dialog>}
+      {showAddSchedule && <V4Dialog title="Add to planner" onClose={()=>setShowAddSchedule(false)}><form onSubmit={e=>{e.preventDefault();handleAddScheduleItem();}}>
+        <div className="v3-segmented">{(['task','event','note'] as const).map(kind=><button key={kind} type="button" aria-pressed={entryKind===kind} className={entryKind===kind?'is-active':''} onClick={()=>setEntryKind(kind)}>{kind[0].toUpperCase()+kind.slice(1)}</button>)}</div>
+        <label className="v4-field">Title<input autoFocus required maxLength={1000} className="v3-field-input" value={newScheduleTitle} onChange={e=>setNewScheduleTitle(e.target.value)} /></label>
+        <div className="v3-form-grid-2"><label className="v4-field">Date<input className="v3-field-input" type="date" required value={entryDate} onChange={e=>setEntryDate(e.target.value)} /></label>{entryKind==='event'&&<label className="v4-field">Time<input className="v3-field-input" type="time" required value={newScheduleTime} onChange={e=>setNewScheduleTime(e.target.value)} /></label>}</div>
+        <footer><button type="button" className="v3-pill-btn" onClick={()=>setShowAddSchedule(false)}>Cancel</button><button className="v3-pill-btn v3-pill-btn-navy" disabled={!newScheduleTitle.trim()}>Add {entryKind}</button></footer>
+      </form></V4Dialog>}
     </div>
   );
 }

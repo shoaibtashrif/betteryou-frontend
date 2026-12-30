@@ -161,9 +161,9 @@ export async function resetPasswordWithCode(input: {
   });
 }
 
-export async function fetchOnboardingQuestions(): Promise<OnboardingQuestion[]> {
+export async function fetchOnboardingQuestions(version?: string): Promise<OnboardingQuestion[]> {
   const body = await requestJson<{ questions: OnboardingQuestion[] }>(
-    '/api/v1/auth/onboarding/questions',
+    '/api/v1/auth/onboarding/questions' + (version ? `?version=${encodeURIComponent(version)}` : ''),
     { cache: 'no-store' },
   );
   return body.questions;
@@ -335,6 +335,16 @@ export async function updateAdminUser(
   });
   const body = await response.json().catch(() => null) as { error?: string } | null;
   if (!response.ok) throw new Error(body?.error || `Unable to update user (${response.status})`);
+}
+
+export async function deleteAdminUser(userId: string, confirmation: 'DELETE'): Promise<void> {
+  const response = await fetch(apiUrl(`/api/v1/admin/users/${encodeURIComponent(userId)}`), {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...getAuthorizationHeaders() },
+    body: JSON.stringify({ confirmation }),
+  });
+  const body = await response.json().catch(() => null) as { error?: string } | null;
+  if (!response.ok) throw new Error(body?.error || `Unable to delete user (${response.status})`);
 }
 
 export async function fetchAdminAiSettings(): Promise<AdminAiSettingsPayload> {

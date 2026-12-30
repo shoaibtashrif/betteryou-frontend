@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="65" height="37" viewBox="0 0 65 37" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame">
+<rect width="65" height="37" rx="18" fill="#15304A"/>
+<rect x="0.5" y="0.5" width="64" height="36" rx="17.5" stroke="black" stroke-opacity="0.1"/>
+<circle id="Ellipse" cx="20.5" cy="18.5" r="3.5" fill="black" fill-opacity="0.85"/>
+<circle id="Ellipse_2" opacity="0.6" cx="32.5" cy="18.5" r="3.5" fill="black" fill-opacity="0.55"/>
+<circle id="Ellipse_3" opacity="0.3" cx="44.5" cy="18.5" r="3.5" fill="black" fill-opacity="0.3"/>
+</g>
+</svg>

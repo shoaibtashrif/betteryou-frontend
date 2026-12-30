@@ -314,7 +314,7 @@ export default function SubscribePage() {
 
             <div className="v3-sub-meter">
               <div className="v3-sub-meter-head">
-                <span>Messages today</span>
+                <span>Messages this month</span>
                 <strong>
                   {messagesUsed} / {currentTier === 'free' ? messagesCap : '∞'}
                 </strong>
@@ -346,8 +346,8 @@ export default function SubscribePage() {
                 <button type="button" className={!yearly ? 'is-active' : ''} onClick={() => { setYearly(false); setError(''); }}>
                   Monthly
                 </button>
-                <button type="button" className={yearly ? 'is-active' : ''} onClick={() => { setYearly(true); setError(''); }}>
-                  Yearly <span style={{ color: '#16A34A', fontWeight: 600 }}>-20%</span>
+                <button type="button" className="is-disabled" disabled aria-disabled="true" title="Annual billing is not available yet">
+                  Yearly <span>Coming soon</span>
                 </button>
               </div>
             </div>

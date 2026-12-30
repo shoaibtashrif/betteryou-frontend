@@ -59,7 +59,7 @@ type Action =
   | { type: 'TOGGLE_SCHEDULE_ITEM'; payload: { date: string; id: string } }
   | { type: 'REMOVE_SCHEDULE_ITEM'; payload: { date: string; id: string } }
   // Tracker
-  | { type: 'ADD_GOAL'; payload: { name: string; color: string } }
+  | { type: 'ADD_GOAL'; payload: { name: string; color: string; icon?: string; preferredTime?: string; coachCheckIn?: boolean } }
   | { type: 'REMOVE_GOAL'; payload: string }
   | { type: 'SET_GOAL_STATUS'; payload: { goalId: string; date: string; status: DayStatus } }
   // Profile
@@ -239,6 +239,9 @@ function reducer(state: AppState, action: Action): AppState {
         name: action.payload.name,
         createdAt: Date.now(),
         color: action.payload.color,
+        icon: action.payload.icon,
+        preferredTime: action.payload.preferredTime,
+        coachCheckIn: action.payload.coachCheckIn,
       };
       return { ...state, goals: [...state.goals, newGoal] };
     }
@@ -310,6 +313,7 @@ function reducer(state: AppState, action: Action): AppState {
 
 // ----- Context -----
 interface AppContextType {
+  saveStatus: 'saving' | 'saved' | 'error';
   state: AppState;
   dispatch: React.Dispatch<Action>;
   getTodayPlanner: () => PlannerDay | null;
@@ -345,6 +349,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const conversationRequest = React.useRef(0);
 
   const [hydrated, setHydrated] = React.useState(false);
+  const [saveStatus,setSaveStatus]=React.useState<'saving'|'saved'|'error'>('saved');
   useEffect(() => {
     let cancelled = false;
 
@@ -459,12 +464,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Debounce writes to the authenticated user's PostgreSQL-backed state.
   useEffect(() => {
     if (!hydrated || !authUser) return;
+    let current=true;
+    setSaveStatus('saving');
     const timeout = window.setTimeout(() => {
-      void saveRemoteState(state).catch((error) => {
+      void saveRemoteState(state).then(()=>{if(current)setSaveStatus('saved');}).catch((error) => {
+        if(current)setSaveStatus('error');
         console.error('PostgreSQL state sync failed:', error);
       });
     }, 400);
-    return () => window.clearTimeout(timeout);
+    return () => {current=false;window.clearTimeout(timeout);};
   }, [state, hydrated, authUser]);
 
   const login = useCallback(async (email: string, password: string): Promise<AuthUser> => {
@@ -513,6 +521,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppContext.Provider value={{
+      saveStatus,
       state,
       dispatch,
       getTodayPlanner,

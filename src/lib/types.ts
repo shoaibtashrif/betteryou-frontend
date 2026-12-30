@@ -46,6 +46,9 @@ export interface ScheduleItem {
 
 // ----- Tracker -----
 export interface Goal {
+  icon?: string;
+  preferredTime?: string;
+  coachCheckIn?: boolean;
   id: string;
   name: string;
   createdAt: number;
@@ -196,7 +199,7 @@ export interface AdminAiSettingsPayload {
 export interface OnboardingQuestion {
   id: string;
   question: string;
-  options: Array<{ id: string; label: string }>;
+  options: Array<{ id: string; label: string; description?: string }>;
 }
 
 export interface Subscription {

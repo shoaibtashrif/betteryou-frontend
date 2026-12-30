@@ -1,6 +1,6 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="8.2697" height="8.2697" viewBox="0 0 8.2697 8.2697" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="V2/Icon/Send">
-<path id="Vector" d="M4.13485 6.54685V1.72285" stroke-width="0.735085" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
-<path id="Vector_2" d="M1.72285 4.13485L4.13485 1.72285L6.54685 4.13485" stroke-width="0.735085" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path id="Vector" d="M9 14.25V3.75" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path id="Vector_2" d="M3.75 9L9 3.75L14.25 9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
 </g>
 </svg>

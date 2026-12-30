@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { HELP_ARTICLES as FAQS } from '@/lib/helpArticles';
 import Link from 'next/link';
 import { useAppContext } from '@/context/AppContext';
 import V3TopUtility from '@/components/V3TopUtility';
@@ -47,50 +48,14 @@ const POPULAR_TAGS = [
   'Privacy & data',
 ];
 
-const FAQS = [
-  {
-    id: 'missed-call',
-    category: 'calls',
-    q: "My check-in call didn't ring. What should I do?",
-    a: 'Make sure browser notifications are allowed for BetterYou and keep the app open in a tab. Missed calls are logged in Calls → History, and your coach can follow up with you directly in chat.',
-  },
-  {
-    id: 'change-voice',
-    category: 'calls',
-    q: "How do I change my coach's voice or tone?",
-    a: 'Open Settings → Voice & calls to choose from available coach voices and adjust your timezone. You can also update your coaching style preferences anytime under Settings → Profile.',
-  },
-  {
-    id: 'reschedule-calls',
-    category: 'calls',
-    q: 'Can I reschedule or pause accountability calls?',
-    a: 'Yes. Go to Accountability Calls to toggle calls On/Off globally, cancel an existing schedule, or add a new Morning Check-in, Evening Review, or custom recurring schedule.',
-  },
-  {
-    id: 'privacy',
-    category: 'getting-started',
-    q: 'Is my conversation data private?',
-    a: 'Yes. Your coaching conversations, daily priorities, and habit history stay private to your account. You can clear your chat history or delete your account anytime in Settings → Privacy & data.',
-  },
-  {
-    id: 'cancel-plan',
-    category: 'billing',
-    q: 'How do I cancel or change my plan?',
-    a: 'Visit Your Membership (/subscribe) and click Manage billing to open the Stripe billing portal. You can cancel anytime and keep Pro access until the end of your current billing period.',
-  },
-  {
-    id: 'planner-habits',
-    category: 'planner',
-    q: 'How do Daily Planner and Habit Tracker connect with my Coach?',
-    a: 'Your Top 3 daily priorities, schedule blocks, and 21-day habit streaks automatically sync into your coach context so your coach can hold you accountable without you repeating yourself.',
-  },
-];
 
 export default function HelpPage() {
   const { state, authUser } = useAppContext();
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string>(FAQS[0].id);
+  useEffect(()=>{try{const saved=JSON.parse(sessionStorage.getItem('betteryou-help-filter')||'null');if(saved){setQuery(saved.query||'');setActiveCategory(saved.category||null);requestAnimationFrame(()=>{const el=document.querySelector('.main-content');if(el)el.scrollTop=saved.scroll||0;});}}catch{}},[]);
+  const remember=()=>sessionStorage.setItem('betteryou-help-filter',JSON.stringify({query,category:activeCategory,scroll:document.querySelector('.main-content')?.scrollTop||0}));
 
   const firstName = (state.profile.name || authUser?.name || 'there').split(/\s+/)[0];
 
@@ -169,13 +134,12 @@ export default function HelpPage() {
               </div>
               <strong>{cat.title}</strong>
               <p>{cat.desc}</p>
-              <span className="v3-help-cat-count">{cat.count}</span>
+              <span className="v3-help-cat-count">{FAQS.filter(item=>item.category===cat.id).length} ARTICLES</span>
             </button>
           );
         })}
       </section>
 
-      {/* Frequently Asked Questions Card */}
       <section className="v3-help-faq-card">
         <div className="v3-help-faq-head">
           <h3>Frequently asked questions</h3>
@@ -217,7 +181,12 @@ export default function HelpPage() {
                     <span>{item.q}</span>
                     <span>{isOpen ? '⌃' : '⌄'}</span>
                   </button>
-                  {isOpen && <p className="v3-help-faq-answer">{item.a}</p>}
+                  {isOpen && (
+                    <div>
+                      <p className="v3-help-faq-answer">{item.a}</p>
+                      <Link className="v3-help-read-article" href={'/help/'+item.id} onClick={remember}>Read article →</Link>
+                    </div>
+                  )}
                 </div>
               );
             })

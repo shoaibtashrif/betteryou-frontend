@@ -1,0 +1,178 @@
+{
+  "Ship the client proposal": {
+    "base": "#2A9DBF",
+    "circleNodes": [
+      "1082:38365",
+      "1155:27674"
+    ],
+    "highlightNodes": [
+      "1082:38366",
+      "1155:27675"
+    ]
+  },
+  "30-min run": {
+    "base": "#2FB36B",
+    "circleNodes": [
+      "1082:38372",
+      "1155:27681"
+    ],
+    "highlightNodes": [
+      "1082:38373",
+      "1155:27682"
+    ]
+  },
+  "Call mum every Sunday": {
+    "base": "#2A9DBF",
+    "circleNodes": [
+      "1082:38380",
+      "1155:27689"
+    ],
+    "highlightNodes": [
+      "1082:38381",
+      "1155:27690"
+    ]
+  },
+  "Read 20 pages": {
+    "base": "#E9B44C",
+    "circleNodes": [
+      "1082:38387",
+      "1155:27696"
+    ],
+    "highlightNodes": [
+      "1082:38388",
+      "1155:27697"
+    ]
+  },
+  "Lights out by 11 PM": {
+    "base": "#8B7CF6",
+    "circleNodes": [
+      "1082:38394",
+      "1155:27703"
+    ],
+    "highlightNodes": [
+      "1082:38395",
+      "1155:27704"
+    ]
+  },
+  "Cook at home": {
+    "base": "#E8846B",
+    "circleNodes": [
+      "1082:38401",
+      "1155:27965"
+    ],
+    "highlightNodes": [
+      "1082:38402",
+      "1155:27966"
+    ]
+  },
+  "Mood check-in": {
+    "base": "#2A9DBF",
+    "circleNodes": [
+      "1082:38408",
+      "1155:27972"
+    ],
+    "highlightNodes": [
+      "1082:38409",
+      "1155:27973"
+    ]
+  },
+  "10-min stretch": {
+    "base": "#2FB36B",
+    "circleNodes": [
+      "1082:38415",
+      "1155:27979"
+    ],
+    "highlightNodes": [
+      "1082:38416",
+      "1155:27980"
+    ]
+  },
+  "Save $200": {
+    "base": "#E9B44C",
+    "circleNodes": [
+      "1082:38423",
+      "1155:27987"
+    ],
+    "highlightNodes": [
+      "1082:38424",
+      "1155:27988"
+    ]
+  },
+  "Phone-free mornings": {
+    "base": "#8B7CF6",
+    "circleNodes": [
+      "1082:38431",
+      "1155:27995"
+    ],
+    "highlightNodes": [
+      "1082:38432",
+      "1155:27996"
+    ]
+  },
+  "Finish the portfolio site": {
+    "base": "#2A9DBF",
+    "circleNodes": [
+      "1082:38439",
+      "1155:28272"
+    ],
+    "highlightNodes": [
+      "1082:38440",
+      "1155:28273"
+    ]
+  },
+  "Date night": {
+    "base": "#E8846B",
+    "circleNodes": [
+      "1082:38447",
+      "1155:28280"
+    ],
+    "highlightNodes": [
+      "1082:38448",
+      "1155:28281"
+    ]
+  },
+  "Gym 3x this week": {
+    "base": "#2FB36B",
+    "circleNodes": [
+      "1082:38454",
+      "1155:28287"
+    ],
+    "highlightNodes": [
+      "1082:38455",
+      "1155:28288"
+    ]
+  },
+  "Learn 10 Spanish words": {
+    "base": "#E9B44C",
+    "circleNodes": [
+      "1082:38461",
+      "1155:28294"
+    ],
+    "highlightNodes": [
+      "1082:38462",
+      "1155:28295"
+    ]
+  },
+  "10k steps": {
+    "base": "#2FB36B",
+    "circleNodes": [
+      "1082:38468",
+      "1155:28301"
+    ],
+    "highlightNodes": [
+      "1082:38469",
+      "1155:28302"
+    ]
+  },
+  "Meditate 5 min": {
+    "base": "#8B7CF6",
+    "circleNodes": [
+      "1082:38475",
+      "1155:28308"
+    ],
+    "highlightNodes": [
+      "1082:38476",
+      "1155:28309"
+    ]
+  }
+}

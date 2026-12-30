@@ -8,7 +8,7 @@ import ModelLatencyPanel from '@/components/ModelLatencyPanel';
 import SpeechAccountsPanel from '@/components/SpeechAccountsPanel';
 import AdminAssistantPanel from '@/components/AdminAssistantPanel';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   addProviderCredential,
   deleteProviderCredential,
@@ -18,6 +18,7 @@ import {
   saveAdminAiSettings,
   updateProviderCredential,
   updateAdminUser,
+  deleteAdminUser,
 } from '@/lib/apiClient';
 import {
   AdminAiSettingsPayload,
@@ -103,6 +104,11 @@ export default function AdminPage() {
   const [credentialDraft, setCredentialDraft] = useState({
     label: 'Primary key', apiKey: '', baseUrl: '', fallback: false,
   });
+  const [userSearch, setUserSearch] = useState('');
+  const [userFilter, setUserFilter] = useState<'all' | 'paid' | 'admin' | 'suspended'>('all');
+  const [deleteTarget, setDeleteTarget] = useState<AdminUserSummary | null>(null);
+  const [deletePhrase, setDeletePhrase] = useState('');
+  const [deletingUser, setDeletingUser] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -354,6 +360,36 @@ export default function AdminPage() {
     .join('')
     .slice(0, 2)
     .toUpperCase();
+
+  const visibleUsers = useMemo(() => {
+    const query = userSearch.trim().toLowerCase();
+    return (dashboard?.users || []).filter((user) => {
+      const matchesQuery = !query || `${user.name} ${user.email}`.toLowerCase().includes(query);
+      const matchesFilter = userFilter === 'all'
+        || (userFilter === 'paid' && user.subscriptionTier !== 'free')
+        || (userFilter === 'admin' && user.role === 'admin')
+        || (userFilter === 'suspended' && user.status === 'suspended');
+      return matchesQuery && matchesFilter;
+    });
+  }, [dashboard?.users, userFilter, userSearch]);
+
+  const confirmDeleteUser = async () => {
+    if (!deleteTarget || deletePhrase !== 'DELETE') return;
+    setDeletingUser(true);
+    setError('');
+    try {
+      await deleteAdminUser(deleteTarget.id, 'DELETE');
+      const deletedEmail = deleteTarget.email;
+      setDeleteTarget(null);
+      setDeletePhrase('');
+      await loadDashboard();
+      setSettingsNotice(`${deletedEmail} was deleted.`);
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : 'Unable to delete user');
+    } finally {
+      setDeletingUser(false);
+    }
+  };
 
   return (
     <div className="admin-page v3-admin-page" data-section={section}>
@@ -1291,9 +1327,22 @@ export default function AdminPage() {
                 <h2>Users</h2>
                 <p>Billing is manually controlled until Stripe is connected.</p>
               </div>
-              <button type="button" className="admin-refresh" onClick={() => void loadDashboard()}>
-                Refresh
-              </button>
+              <div className="admin-users-actions">
+                <button type="button" className="admin-secondary" onClick={() => window.alert('Use the approved signup flow to invite a user. Share the signup link with them.')}>Invite user</button>
+                <button type="button" className="admin-refresh" onClick={() => void loadDashboard()}>Refresh</button>
+              </div>
+            </div>
+
+            <div className="admin-users-toolbar" role="search">
+              <input aria-label="Search users" placeholder="Search name or email" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} />
+              <div className="admin-filter-pills" aria-label="Filter users">
+                {(['all', 'paid', 'admin', 'suspended'] as const).map((filter) => (
+                  <button key={filter} type="button" className={userFilter === filter ? 'is-active' : ''} onClick={() => setUserFilter(filter)}>
+                    {filter === 'all' ? 'All' : filter[0].toUpperCase() + filter.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <span className="admin-result-count">{visibleUsers.length} shown</span>
             </div>
 
             <div className="admin-table-wrap">
@@ -1307,10 +1356,11 @@ export default function AdminPage() {
                     <th>Tokens</th>
                     <th>Requests</th>
                     <th>Last active</th>
+                    <th aria-label="Actions" />
                   </tr>
                 </thead>
                 <tbody>
-                  {dashboard.users.map((user) => {
+                  {visibleUsers.map((user) => {
                     const isSelf = user.id === authUser?.id;
                     const disabled = busyUserId === user.id;
                     return (
@@ -1368,6 +1418,9 @@ export default function AdminPage() {
                         </td>
                         <td>{numberFormatter.format(user.requestCount)}</td>
                         <td>{formatDate(user.lastActiveAt || user.lastLoginAt)}</td>
+                        <td className="admin-row-actions">
+                          {!isSelf && <button type="button" className="admin-row-menu" aria-label={`Actions for ${user.email}`} onClick={() => { setDeleteTarget(user); setDeletePhrase(''); }}>•••</button>}
+                        </td>
                       </tr>
                     );
                   })}
@@ -1375,6 +1428,25 @@ export default function AdminPage() {
               </table>
             </div>
           </section>
+        )}
+
+        {deleteTarget && (
+          <div className="admin-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setDeleteTarget(null); }}>
+            <section className="admin-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-user-title">
+              <span className="admin-delete-icon" aria-hidden="true">!</span>
+              <h2 id="delete-user-title">Delete {deleteTarget.name || deleteTarget.email}?</h2>
+              <p>This permanently removes the account, conversations, memories, calls and subscription data. This cannot be undone.</p>
+              <div className="admin-delete-impact"><span>×</span> Account and sign-in data</div>
+              <div className="admin-delete-impact"><span>×</span> Coach history, memories and calls</div>
+              <label htmlFor="delete-confirmation">Type DELETE to confirm</label>
+              <input id="delete-confirmation" autoFocus value={deletePhrase} onChange={(event) => setDeletePhrase(event.target.value)} />
+              <small>Only an authorized administrator can complete this action.</small>
+              <div className="admin-delete-actions">
+                <button type="button" className="admin-secondary" onClick={() => setDeleteTarget(null)} disabled={deletingUser}>Cancel</button>
+                <button type="button" className="admin-danger-button" onClick={() => void confirmDeleteUser()} disabled={deletingUser || deletePhrase !== 'DELETE'}>{deletingUser ? 'Deleting…' : 'Delete user'}</button>
+              </div>
+            </section>
+          </div>
         )}
         </div>
       </div>

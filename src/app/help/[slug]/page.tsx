@@ -1,0 +1,10 @@
+import Link from 'next/link';
+import Image from 'next/image';
+import {notFound} from 'next/navigation';
+import {HELP_ARTICLES} from '@/lib/helpArticles';
+
+export default async function HelpArticle({params}:{params:Promise<{slug:string}>}) {
+  const {slug}=await params;const article=HELP_ARTICLES.find(item=>item.id===slug);if(!article)notFound();
+  const related=HELP_ARTICLES.filter(item=>item.category===article.category);
+  return <div className="v3-page-shell"><header className="v3-page-header"><Link href="/help" className="v3-pill-btn">← Back to help</Link><div className="v3-page-title-group"><h1>Help &amp; Support</h1><p>Guides, answers and a real team behind them.</p></div></header><div className="v4-help-reading"><article className="v4-help-body"><nav aria-label="Breadcrumb"><Link href="/help">Help center</Link> › {article.category.replaceAll('-',' ')}</nav><h1>{article.q}</h1><p>{article.a}</p>{slug==='missed-call'&&<ol><li><strong>Check notification permissions</strong><p>Allow notifications for this website in your browser’s site settings.</p></li><li><strong>Keep the web app open</strong><p>Scheduled web calls require BetterYou to remain open. Mobile operating systems can suspend background browser tabs.</p></li><li><strong>Check your schedule and device</strong><p>Open Calls to confirm calls are enabled, then check your saved time zone, device volume and Do Not Disturb settings.</p></li></ol>}<p className="v4-muted">If the problem continues, include your device, browser, scheduled time and time zone when contacting support.</p></article><aside className="v4-help-aside"><nav aria-label="In this section"><span className="v3-mono-label">IN THIS SECTION</span>{related.map(item=><Link key={item.id} href={'/help/'+item.id} aria-current={item.id===slug?'page':undefined}>{item.q}</Link>)}</nav><section><h2>Still stuck?</h2><p>Send the details to our support team.</p><Image src="/images/figma/auth-mountain.png" alt="" width={280} height={220} /><a href="mailto:support@betteryoucoach.com" className="v3-pill-btn">Email support ↗</a></section></aside></div></div>;
+}

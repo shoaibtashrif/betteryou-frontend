@@ -3,6 +3,7 @@ import "./fonts.css";
 import "./globals.css";
 import "./figma.css";
 import "./command-center.css";
+import "./v4.css";
 import { AppProvider } from "@/context/AppContext";
 import ThemeControl from "@/components/ThemeControl";
 import KeyboardViewport from "@/components/KeyboardViewport";

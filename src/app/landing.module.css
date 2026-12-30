@@ -2429,6 +2429,25 @@
   }
 }
 
+/* V4 audit: the closing action is a quiet outlined entry point, not a filled CTA. */
+.sampleCallBtn {
+  width: 197px;
+  height: 52px;
+  padding: 0 20px;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #4A9BE0;
+  border-radius: 999px;
+  background: transparent;
+  color: #F8F7F3;
+  font-size: 14px;
+}
+
+.sampleCallBtn:hover {
+  background: rgba(74, 155, 224, 0.12);
+  border-color: #7DD3FC;
+}
+
 @media (max-width: 480px) {
   .timelineGrid {
     display: flex;
